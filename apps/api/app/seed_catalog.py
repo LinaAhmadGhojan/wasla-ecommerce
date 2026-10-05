@@ -140,7 +140,7 @@ def seed_real_catalogue(db, cats: dict, vendors: dict, brands: dict, rng: random
         n += 1
         variants = list(src.variants)
         clone = Product(vendor_id=src.vendor_id, category_id=src.category_id, name=f"{src.name} — موديل {n}", slug=f"{src.slug}-c{n}", description=src.description,
-                        price=round(src.price * rng.uniform(0.7, 1.4), 2), sale_price=None,  # sale set below is_active=True, rating=round(rng.uniform(3.8, 5), 1),
+                        price=round(src.price * rng.uniform(0.7, 1.4), 2), sale_price=None, is_active=True, rating=round(rng.uniform(3.8, 5), 1),
                         total_reviews=rng.randint(0, 80), view_count=rng.randint(0, 900), sales_count=rng.randint(0, 60), gender=src.gender,
                         fast_delivery=rng.random() < 0.3, keywords=src.keywords, specs=src.specs, created_at=now - timedelta(days=rng.randint(1, 120)))
         db.add(clone)
