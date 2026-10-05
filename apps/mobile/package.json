@@ -1,0 +1,21 @@
+{
+  "name": "wasla-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Wasla Android app (Capacitor shell around the Next.js web app)",
+  "scripts": {
+    "icons": "node ../web/scripts/make-icons.mjs && capacitor-assets generate --android",
+    "sync": "cap sync android",
+    "apk": "node scripts/build-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

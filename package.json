@@ -1,0 +1,18 @@
+{
+  "name": "wasla-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wasla (وصلة) — Syrian marketplace: Next.js storefront + admin, FastAPI backend, Android app",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs --prod",
+    "seed": "cd apps/api && python -m app.seed",
+    "seed:reset": "node scripts/seed.mjs --reset",
+    "test": "node scripts/seed.mjs --test",
+    "icons": "cd apps/web && node scripts/make-icons.mjs",
+    "apk": "cd apps/mobile && npm install && npm run apk"
+  }
+}

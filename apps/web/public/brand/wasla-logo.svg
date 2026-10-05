@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <rect width="1000" height="1000" fill="#016D77"/>
+  <!-- bag handles -->
+  <path d="M385 300 C385 150 615 150 615 300" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round"/>
+  <!-- bag body with a delivery-pin tip -->
+  <path d="M315 285 H685 a36 36 0 0 1 36 33 L748 520 C752 560 735 590 700 600 H590 L500 700 L410 600 H300 C265 590 248 560 252 520 L279 318 a36 36 0 0 1 36 -33 Z" fill="#FFFFFF"/>
+  <!-- letter waw -->
+  <path d="M408 445 L474 511 L598 377" fill="none" stroke="#016D77" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="500" y="890" text-anchor="middle" font-family="Cairo, 'Segoe UI', Tahoma, Arial, sans-serif" font-size="200" font-weight="800" fill="#FFFFFF">وصلة</text>
+</svg>

@@ -1,0 +1,31 @@
+# dependencies / build output
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# local data (re-created by `npm run setup`)
+apps/api/wasla.db*
+apps/api/uploads/
+apps/api/.env
+.env
+.env.*
+!.env.example
+
+# tooling / scratch
+.claude/
+.pytest_cache/
+docs/screenshots/**/_*.png
+
+# Android build output (the release APK is attached to the GitHub release)
+apps/mobile/android/build/
+apps/mobile/android/app/build/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/android/capacitor-cordova-android-plugins/
+apps/mobile/*.apk
+docs/screenshots/

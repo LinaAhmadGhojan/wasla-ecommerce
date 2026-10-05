@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="230 140 540 580" role="img" aria-label="وصلة">
+  <defs><mask id="m"><rect x="0" y="0" width="1000" height="1000" fill="#fff"/><path d="M408 445 L474 511 L598 377" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>
+  <g fill="#fff" mask="url(#m)">
+    <path d="M385 300 C385 150 615 150 615 300" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round"/>
+    <path d="M315 285 H685 a36 36 0 0 1 36 33 L748 520 C752 560 735 590 700 600 H590 L500 700 L410 600 H300 C265 590 248 560 252 520 L279 318 a36 36 0 0 1 36 -33 Z"/>
+  </g>
+</svg>

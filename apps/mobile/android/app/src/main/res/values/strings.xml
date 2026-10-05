@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">وصلة</string>
+    <string name="title_activity_main">وصلة</string>
+    <string name="package_name">com.wasla.store</string>
+    <string name="custom_url_scheme">com.wasla.store</string>
+</resources>
