@@ -179,7 +179,6 @@ function CategoryNav({ path }: { path: string }) {
       <div className="wrap flex items-center gap-7">
         {link("/", "الرئيسية", path === "/")}
         {link("/?section=new", "وصل حديثاً", false)}
-        {cats.map((c) => link(`/?category_id=${c.id}`, c.name, false))}
         <Link href="/?section=offers#wasla-products" className="rounded-full bg-gold px-3.5 py-1 text-[13px] font-extrabold text-brand-deep transition hover:bg-gold-strong">العروض</Link>
         {link("/browse", "تسوق عالمي", path.startsWith("/browse"))}
         <Link href="/express" className="ms-auto flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-extrabold text-white hover:bg-white/20"><UtensilsCrossed size={15} /> طلباتي — أكل وتوصيل</Link>

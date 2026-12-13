@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Check, Clock, Filter, Flame, Search, SlidersHorizontal, TrendingUp, X } from "lucide-react";
+import { Camera, Check, ChevronDown, Clock, Filter, Flame, Search, SlidersHorizontal, TrendingUp, X } from "lucide-react";
 import { takeQueuedImage } from "@/lib/imageSearch";
 import { api, errMsg } from "@/lib/api";
 import { cx, formatNum, productUrl } from "@/lib/format";
@@ -22,7 +22,7 @@ function FilterGroup({ title, children, open = true }: { title: string; children
   return (
     <details open={open} className="group border-b border-line py-3.5 last:border-0">
       <summary className="flex cursor-pointer list-none items-center justify-between text-[13.5px] font-extrabold">
-        {title}<span className="grid size-6 place-items-center rounded-full bg-page text-muted transition group-open:rotate-45 group-open:bg-gold-soft group-open:text-brand-deep">+</span>
+        {title}<ChevronDown size={16} className="text-muted transition group-open:rotate-180" />
       </summary>
       <div className="mt-2.5 flex flex-wrap gap-1.5">{children}</div>
     </details>
@@ -37,6 +37,8 @@ function Opt({ on, onClick, children, count }: { on: boolean; onClick: () => voi
     </button>
   );
 }
+
+const QUICK_SECTIONS = ["all", "new", "bestsellers", "offers", "top_rated"];
 
 export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" | "shop"; title?: string }) {
   const router = useRouter();
@@ -160,9 +162,6 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
 
   const FiltersPanel = (
     <>
-      <FilterGroup title="عرض حسب">
-        {Object.entries(sections).map(([k, label]) => <Opt key={k} on={section === k} onClick={() => pickSection(k)}>{label as string}</Opt>)}
-      </FilterGroup>
       {facets.categories?.length > 0 && (
         <FilterGroup title="التصنيف">
           <Opt on={!get("category_id") && !get("subcategory_id")} onClick={() => setParams({ category_id: "", subcategory_id: "" })}>الكل</Opt>
@@ -217,17 +216,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
 
   return (
     <section ref={topRef} id="wasla-products" aria-labelledby="catalog-title" className="scroll-mt-28">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">{get("q") ? "نتائج البحث" : `${meta.total ?? 0} منتج`}</p>
-          <h1 id="catalog-title" className="h-title mt-1">{get("q") ? `«${get("q")}»` : title || "منتجات وصلة"}</h1>
-        </div>
-        {(
-          <button type="button" onClick={() => imgRef.current?.click()} className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-brand-deep transition hover:border-gold hover:bg-gold-soft">
-            <Camera size={16} /> ابحثي بصورة
-          </button>
-        )}
-      </div>
+      <h1 id="catalog-title" className={cx(get("q") ? "h-title mb-4" : "sr-only")}>{get("q") ? `نتائج «${get("q")}»` : title || "منتجات وصلة"}</h1>
       <input ref={imgRef} type="file" accept="image/*" hidden onChange={onImage} />
 
       {facets.categories?.length > 0 && (
@@ -251,7 +240,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[17rem_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[15.5rem_1fr]">
         {filtersOpen && <button aria-label="إغلاق الفلاتر" className="fixed inset-0 z-[90] bg-slate-900/50 lg:hidden" onClick={() => setFiltersOpen(false)} />}
         <aside className={cx("lg:sticky lg:top-24 lg:self-start", filtersOpen ? "fixed inset-x-0 bottom-0 z-[100] flex max-h-[88dvh] animate-pop flex-col rounded-t-3xl bg-card shadow-pop lg:static lg:max-h-none lg:rounded-none lg:bg-transparent lg:shadow-none" : "hidden lg:block")} aria-label="الفلاتر">
           <div className="flex flex-1 flex-col overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-line lg:max-h-[calc(100dvh-11rem)]">
@@ -266,12 +255,24 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
         </aside>
 
         <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="no-scrollbar -mx-3 mb-3 flex gap-1 overflow-x-auto border-b border-line px-3 sm:mx-0 sm:px-0" role="tablist" aria-label="عرض حسب">
+            {QUICK_SECTIONS.filter((k) => k === "all" || sections[k]).map((k) => {
+              const on = section === k && !imgMode.active;
+              return (
+                <button key={k} role="tab" aria-selected={on} onClick={() => pickSection(k)}
+                  className={cx("relative shrink-0 px-3.5 pb-2.5 pt-1 text-[13.5px] font-extrabold transition", on ? "text-brand-deep" : "text-muted hover:text-ink")}>
+                  {k === "all" ? "الكل" : sections[k]}
+                  <span className={cx("absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-gold transition", on ? "opacity-100" : "opacity-0")} />
+                </button>
+              );
+            })}
+          </div>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <button onClick={() => setFiltersOpen(true)} className="flex items-center gap-1.5 rounded-full bg-brand-deep px-4 py-2 text-[13px] font-extrabold text-white lg:hidden"><SlidersHorizontal size={15} /> فلاتر{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] text-brand-deep">{active}</span>}</button>
-            <p className="text-sm font-bold text-muted">{imgMode.active ? products.length : meta.total ?? 0} منتج</p>
+            <p className="text-[13px] font-bold text-muted"><b className="text-ink">{imgMode.active ? products.length : meta.total ?? 0}</b> منتج</p>
             <div className="ms-auto flex items-center gap-2">
               <label className="sr-only" htmlFor="sort">الترتيب</label>
-              <select id="sort" className="select !w-auto !min-w-0 !py-1.5 !ps-3 !pe-8 !text-[12.5px] font-bold" value={get("sort") || "newest"} onChange={(e) => setParams({ sort: e.target.value === "newest" ? "" : e.target.value })}>
+              <select id="sort" className="select !w-auto !min-w-0 !rounded-full !border-line !bg-white !py-1.5 !ps-4 !pe-8 !text-[12.5px] font-bold" value={get("sort") || "newest"} onChange={(e) => setParams({ sort: e.target.value === "newest" ? "" : e.target.value })}>
                 {Object.entries(sorts).map(([k, l]) => <option key={k} value={k}>{l as string}</option>)}
               </select>
             </div>

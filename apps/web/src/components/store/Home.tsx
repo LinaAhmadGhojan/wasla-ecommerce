@@ -268,18 +268,18 @@ function CategoryCircles() {
 /** المتاجر العالمية: شي إن، نون، أمازون… */
 function GlobalStrip() {
   return (
-    <div className="mt-4 flex items-center gap-2.5 border-t border-white/15 pt-4">
-      <span className="shrink-0 text-[12px] font-extrabold text-gold sm:text-[13px]">من متاجر عالمية</span>
-      <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto">
+    <div className="mt-3 flex items-center gap-2.5 border-t border-white/15 pt-3 lg:mt-0 lg:shrink-0 lg:flex-col lg:items-start lg:gap-2 lg:border-s lg:border-t-0 lg:ps-6 lg:pt-0">
+      <span className="shrink-0 text-[12px] font-extrabold text-gold">من متاجر عالمية</span>
+      <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto lg:flex-none lg:overflow-visible">
         {PLATFORMS.map((p) => (
           <Link key={p.slug} href={`/browse/${p.slug}`} aria-label={p.name} title={p.name}
-            className="block w-24 shrink-0 overflow-hidden rounded-xl bg-white ring-2 ring-transparent transition hover:-translate-y-0.5 hover:ring-gold sm:w-28">
+            className="block w-20 shrink-0 overflow-hidden rounded-lg ring-2 ring-transparent transition hover:-translate-y-0.5 hover:ring-gold xl:w-[5.5rem]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.logo} alt={p.name} width={200} height={64} decoding="async" className="block aspect-[200/64] w-full" />
           </Link>
         ))}
       </div>
-      <Link href="/buy-from-anywhere" className="hidden shrink-0 rounded-full bg-gold px-3.5 py-1.5 text-[12.5px] font-extrabold text-brand-deep hover:bg-gold-strong sm:block">الصقي رابط ←</Link>
+
     </div>
   );
 }
@@ -350,13 +350,15 @@ function TrustRow() {
 export function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden pb-4 pt-4 text-white sm:pb-5 sm:pt-5" style={{ background: "linear-gradient(160deg, var(--brand) 0%, var(--brand-strong) 55%, var(--brand-deep) 100%)" }}>
+      <section className="relative overflow-hidden py-4 text-white" style={{ background: "linear-gradient(160deg, var(--brand) 0%, var(--brand-strong) 55%, var(--brand-deep) 100%)" }}>
         <div className="wrap relative">
-          <Suspense fallback={<div className="h-20" />}><CategoryCircles /></Suspense>
-          <GlobalStrip />
+          <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
+            <div className="min-w-0 flex-1"><Suspense fallback={<div className="h-20" />}><CategoryCircles /></Suspense></div>
+            <GlobalStrip />
+          </div>
         </div>
       </section>
-      <div className="wrap space-y-10 pb-6 pt-6 sm:space-y-14 sm:pt-8">
+      <div className="wrap space-y-10 pb-6 pt-5 sm:space-y-14 sm:pt-6">
         <Suspense fallback={<ProductGridSkeleton n={8} />}><CatalogBrowser variant="home" title="منتجات وصلة" /></Suspense>
         <PromoBand />
         <TrustRow />
