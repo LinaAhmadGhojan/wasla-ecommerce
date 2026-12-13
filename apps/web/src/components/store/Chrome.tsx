@@ -19,10 +19,10 @@ export function Footer() {
       <div className="wrap grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <div className="flex items-center gap-3">
-            <WaslaMark className="h-12 text-white" />
+            <WaslaMark tone="light" ring className="h-16 w-16" />
             <div>
-              <p className="text-lg font-extrabold text-white">وصلة</p>
-              <p className="text-sm text-white/70">متاجر كثيرة… وصلة واحدة</p>
+              <p className="text-xl font-extrabold text-white">وصلة</p>
+              <p className="text-sm text-gold">متاجر كثيرة… وصلة واحدة</p>
             </div>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">

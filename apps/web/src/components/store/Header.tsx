@@ -4,7 +4,7 @@ import { WaslaLogo } from "@/components/Logo";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Bell, ChevronDown, Globe, Heart, LogOut, Menu, Package, Search, ShoppingCart, User, UserCog, X, MapPin, UtensilsCrossed, Store } from "lucide-react";
+import { Bell, ChevronDown, Heart, LogOut, Menu, Package, Search, ShoppingBag, User, UserCog, X, MapPin, UtensilsCrossed } from "lucide-react";
 import { useAuth, useCart } from "@/components/providers";
 import { useOutsideClick } from "@/components/ui";
 import { useChannel } from "@/lib/useChannel";
@@ -20,28 +20,28 @@ function SearchBox({ channel, className }: { channel: "store" | "express"; class
   return (
     <form
       role="search"
-      className={cx("flex h-11 min-w-0 flex-1 items-center overflow-hidden rounded-full bg-white/95 shadow-inner ring-1 ring-black/5 transition focus-within:bg-white focus-within:ring-4 focus-within:ring-white/30", className)}
+      className={cx("group flex h-11 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-line bg-page transition focus-within:border-brand focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgb(var(--ring)/0.1)]", className)}
       onSubmit={(e) => {
         e.preventDefault();
         router.push(q.trim() ? `${target}?q=${encodeURIComponent(q.trim())}` : target);
       }}
     >
+      <Search size={18} className="ms-4 shrink-0 text-muted group-focus-within:text-brand" />
       <input
         type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="بحث"
-        placeholder={channel === "express" ? "ابحث عن مطعم أو طبق…" : "ابحثي عن منتج أو براند…"}
-        className="h-full min-w-0 flex-1 bg-transparent px-4 text-sm text-ink outline-none placeholder:text-muted"
+        placeholder={channel === "express" ? "ابحث عن مطعم أو طبق…" : "ابحثي عن فستان، بيجامة، براند…"}
+        className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-ink outline-none placeholder:text-muted/80"
       />
-      <button type="submit" aria-label="بحث" className="grid h-full w-12 shrink-0 place-items-center text-brand hover:bg-brand-soft"><Search size={19} /></button>
+      <button type="submit" className="me-1 hidden h-9 shrink-0 rounded-full bg-gold px-5 text-xs font-extrabold text-brand-deep transition hover:bg-gold-strong sm:block">بحث</button>
     </form>
   );
 }
 
 function IconLink({ href, label, icon, badge, active }: { href: string; label: string; icon: React.ReactNode; badge?: number; active?: boolean }) {
   return (
-    <Link href={href} className={cx("relative flex min-w-[3.4rem] flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-bold text-white/90 transition hover:bg-white/12 hover:text-white", active && "bg-white/18 text-white")}>
+    <Link href={href} aria-label={label} title={label} className={cx("relative grid size-11 place-items-center rounded-full text-ink transition hover:bg-brand-tint hover:text-brand", active && "text-brand")}>
       {icon}
-      <span>{label}</span>
-      {!!badge && <em className="absolute start-1.5 top-0 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold not-italic leading-4 text-white ring-2 ring-[var(--header-to)]">{badge}</em>}
+      {!!badge && <em className="absolute end-0.5 top-0.5 grid min-w-[1.15rem] place-items-center rounded-full bg-gold px-1 text-[10px] font-extrabold not-italic leading-[1.15rem] text-brand-deep ring-2 ring-white">{badge}</em>}
     </Link>
   );
 }
@@ -52,12 +52,12 @@ function AccountMenu({ channel }: { channel: "store" | "express" }) {
   const ref = useOutsideClick<HTMLDivElement>(() => setOpen(false));
   const router = useRouter();
   if (!user)
-    return <Link href="/login" className="btn btn-white btn-sm !min-h-10 !rounded-full px-5">دخول</Link>;
+    return <Link href="/login" className="flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-bold text-ink transition hover:border-brand hover:text-brand"><User size={18} /> دخول</Link>;
   const item = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-ink hover:bg-brand-soft";
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 rounded-full bg-white/15 py-1 ps-1 pe-3 text-white transition hover:bg-white/25">
-        <span className="grid size-8 place-items-center rounded-full bg-white text-sm font-extrabold text-brand">{user.name?.[0] || "و"}</span>
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 rounded-full border border-line py-1 ps-1 pe-3 text-ink transition hover:border-brand">
+        <span className="grid size-8 place-items-center rounded-full bg-brand-deep text-sm font-extrabold text-gold">{user.name?.[0] || "و"}</span>
         <span className="hidden max-w-24 truncate text-xs font-bold xl:block">{user.name}</span>
         <ChevronDown size={14} className={cx("transition", open && "rotate-180")} />
       </button>
@@ -97,9 +97,9 @@ function Notifications() {
   if (!user) return null;
   return (
     <div className="relative hidden lg:block" ref={ref}>
-      <button onClick={() => setOpen((v) => !v)} aria-label="الإشعارات" className="relative grid size-10 place-items-center rounded-full text-white hover:bg-white/15">
-        <Bell size={20} />
-        {data.unread_count > 0 && <span className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--header-to)]" />}
+      <button onClick={() => setOpen((v) => !v)} aria-label="الإشعارات" className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-brand-tint hover:text-brand">
+        <Bell size={21} strokeWidth={1.7} />
+        {data.unread_count > 0 && <span className="absolute end-2 top-2 size-2.5 rounded-full bg-gold ring-2 ring-white" />}
       </button>
       {open && (
         <div className="absolute end-0 top-[calc(100%+8px)] z-50 w-80 animate-pop overflow-hidden rounded-2xl border border-line bg-white shadow-pop">
@@ -122,6 +122,46 @@ function Notifications() {
   );
 }
 
+const ANNOUNCE = [
+  "توصيل لكل المحافظات السورية",
+  "كود WASLA10 — خصم 10% على أول طلب",
+  "ادفعي بشام كاش أو الهرم أو الفؤاد",
+  "إرجاع واستبدال خلال 7 أيام",
+  "اطلبي من شي إن وتيمو ونون بالليرة",
+];
+
+function AnnounceBar() {
+  const row = ANNOUNCE.map((t) => (
+    <span key={t} className="flex items-center gap-6 px-6"><span className="text-brand">✦</span>{t}</span>
+  ));
+  return (
+    <div className="overflow-hidden bg-gold text-[12.5px] font-extrabold text-brand-deep" aria-label="عروض وصلة">
+      <div className="marquee h-8 items-center whitespace-nowrap">{row}{row}</div>
+    </div>
+  );
+}
+
+function CategoryNav({ path }: { path: string }) {
+  const [cats, setCats] = useState<any[]>([]);
+  useEffect(() => { api.get("/categories").then((d) => setCats((d || []).filter((c: any) => !c.parent_id).slice(0, 6))).catch(() => {}); }, []);
+  const link = (href: string, label: string, on: boolean) => (
+    <Link key={href} href={href} className={cx("relative py-3 text-[13.5px] font-bold transition hover:text-brand", on ? "text-brand-deep" : "text-ink/80",
+      "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:rounded-full after:bg-gold after:transition after:content-['']", on ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100")}>{label}</Link>
+  );
+  return (
+    <nav aria-label="الأقسام" className="hidden border-t border-line/70 lg:block">
+      <div className="wrap flex items-center gap-7">
+        {link("/", "الرئيسية", path === "/")}
+        {link("/shop?section=new", "وصل حديثاً", false)}
+        {cats.map((c) => link(`/shop?category_id=${c.id}`, c.name, false))}
+        <Link href="/shop?section=offers" className="rounded-full bg-gold-soft px-3 py-1 text-[13px] font-extrabold text-brand-deep ring-1 ring-gold/60 transition hover:bg-gold">العروض</Link>
+        {link("/browse", "تسوق عالمي", path.startsWith("/browse"))}
+        <Link href="/express" className="ms-auto flex items-center gap-1.5 text-[13px] font-extrabold text-accent hover:underline"><UtensilsCrossed size={15} /> طلباتي — أكل وتوصيل</Link>
+      </div>
+    </nav>
+  );
+}
+
 export function Header() {
   const channel = useChannel();
   const path = usePathname() || "/";
@@ -132,55 +172,43 @@ export function Header() {
   const express = channel === "express";
 
   return (
-    <header className="sticky top-0 z-50 text-white shadow-[0_8px_26px_-14px_rgba(0,0,0,.55)]" style={{ background: "linear-gradient(135deg, var(--header-from), var(--header-to))" }}>
-      <div className="wrap flex items-center gap-2 py-2 lg:gap-4">
-        <Link href={express ? "/express" : "/"} aria-label="وصلة — الرئيسية" className="flex shrink-0 items-center gap-2">
-          <WaslaLogo markClass="h-8 sm:h-9" textClass="text-[1.35rem] sm:text-2xl" />
+    <header className="sticky top-0 z-50 bg-white/95 text-ink shadow-[0_10px_30px_-24px_rgba(5,62,72,.6)] backdrop-blur">
+      <AnnounceBar />
+      <div className="wrap flex items-center gap-3 py-2.5 lg:gap-8 lg:py-3">
+        <button onClick={() => setMenu((v) => !v)} aria-label={menu ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menu} className="grid size-10 place-items-center rounded-full hover:bg-brand-tint lg:hidden">
+          {menu ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <Link href={express ? "/express" : "/"} aria-label="وصلة — الرئيسية" className="shrink-0">
+          <WaslaLogo ring markClass="h-11 w-11 sm:h-14 sm:w-14" textClass="text-[1.6rem] sm:text-[2rem]" />
         </Link>
 
-        {/* channel switch */}
-        <div className="hidden shrink-0 rounded-full bg-black/20 p-1 text-[11px] font-extrabold md:flex" role="tablist" aria-label="نوع التسوق">
-          <Link href="/" role="tab" aria-selected={!express} className={cx("flex items-center gap-1 rounded-full px-3 py-1 transition", !express ? "bg-white text-brand-strong shadow" : "text-white/80 hover:text-white")}><Store size={14} /> تسوق</Link>
-          <Link href="/express" role="tab" aria-selected={express} className={cx("flex items-center gap-1 rounded-full px-3 py-1 transition", express ? "bg-white text-brand-strong shadow" : "text-white/80 hover:text-white")}><UtensilsCrossed size={14} /> طلباتي</Link>
-        </div>
-
         <Suspense fallback={<div className="hidden h-11 flex-1 lg:block" />}>
-          <SearchBox channel={channel} className="hidden max-w-xl lg:flex" />
+          <SearchBox channel={channel} className="mx-auto hidden max-w-2xl lg:flex" />
         </Suspense>
 
-        <nav className="ms-auto hidden items-center gap-0.5 lg:flex" aria-label="التنقل السريع">
-          <IconLink href="/favorites" label="المفضلة" icon={<Heart size={21} />} active={path.startsWith("/favorites")} />
-          <IconLink href="/browse" label="عالمي" icon={<Globe size={21} />} active={path.startsWith("/browse")} />
-          <IconLink href="/cart" label="السلة" icon={<ShoppingCart size={21} />} badge={count} active={path.startsWith("/cart")} />
-          <Notifications />
-          <div className="ms-1.5"><AccountMenu channel={channel} /></div>
+        <nav className="ms-auto flex items-center gap-0.5 lg:ms-0" aria-label="أدوات">
+          <div className="hidden lg:block"><Notifications /></div>
+          <div className="hidden sm:block"><IconLink href="/favorites" label="المفضلة" icon={<Heart size={21} strokeWidth={1.7} />} active={path.startsWith("/favorites")} /></div>
+          <IconLink href="/cart" label="السلة" icon={<ShoppingBag size={21} strokeWidth={1.7} />} badge={count} active={path.startsWith("/cart")} />
+          <div className="ms-1 hidden lg:block"><AccountMenu channel={channel} /></div>
+          <div className="lg:hidden"><IconLink href={user ? "/profile" : "/login"} label="حسابي" icon={<User size={21} strokeWidth={1.7} />} /></div>
         </nav>
-
-        {/* mobile tools */}
-        <div className="ms-auto flex items-center gap-0.5 lg:hidden">
-          <Link href={user ? "/profile" : "/login"} aria-label="حسابي" className="grid size-10 place-items-center rounded-full hover:bg-white/15"><User size={21} /></Link>
-          <Link href="/cart" aria-label="السلة" className="relative grid size-10 place-items-center rounded-full hover:bg-white/15">
-            <ShoppingCart size={21} />
-            {count > 0 && <em className="absolute end-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold not-italic leading-4 ring-2 ring-[var(--header-to)]">{count}</em>}
-          </Link>
-          <button onClick={() => setMenu((v) => !v)} aria-label={menu ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menu} className="grid size-10 place-items-center rounded-full hover:bg-white/15">
-            {menu ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
       </div>
 
-      <div className="wrap pb-2 lg:hidden">
+      <div className="wrap pb-2.5 lg:hidden">
         <Suspense fallback={<div className="h-11" />}><SearchBox channel={channel} /></Suspense>
       </div>
 
+      {!express && <CategoryNav path={path} />}
+
       {menu && (
         <>
-          <button aria-label="إغلاق" className="fixed inset-0 top-[var(--hh,7rem)] z-40 bg-black/40 lg:hidden" onClick={() => setMenu(false)} />
+          <button aria-label="إغلاق" className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMenu(false)} />
           <nav className="absolute inset-x-3 top-full z-50 animate-pop rounded-3xl border border-line bg-white p-2 text-ink shadow-pop lg:hidden">
             <p className="px-3 py-1.5 text-xs font-extrabold text-muted">روابط سريعة</p>
             {[
-              ["/", "تصفح المنتجات"], ["/express", "طلباتي — أكل وتوصيل"], ["/express/errand", "مشوار وشحن"], ["/browse", "تسوق شي إن والعالمي"],
-              ["/buy-from-anywhere", "لصق رابط منتج"], ["/compare", "مقارنة"], ["/favorites", "المفضلة"],
+              ["/", "الرئيسية"], ["/shop?section=new", "وصل حديثاً"], ["/shop?section=offers", "العروض"], ["/browse", "تسوق شي إن والعالمي"],
+              ["/express", "طلباتي — أكل وتوصيل"], ["/express/errand", "مشوار وشحن"], ["/buy-from-anywhere", "لصق رابط منتج"], ["/favorites", "المفضلة"],
               ...(user ? [["/my-requests", "متابعة الطلبات"], ["/profile", "حسابي"], ["/addresses", "عناويني"]] : [["/login", "دخول / تسجيل"]]),
               ...(user?.role === "admin" ? [["/admin", "لوحة الإدارة"]] : []),
             ].map(([href, label]) => (

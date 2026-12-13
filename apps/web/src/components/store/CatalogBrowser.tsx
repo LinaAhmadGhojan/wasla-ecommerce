@@ -19,9 +19,9 @@ const DEFAULT_SORTS: Record<string, string> = { newest: "الأحدث", bestsell
 
 function FilterGroup({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="group border-b border-line py-3 last:border-0">
-      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-extrabold">
-        {title}<span className="text-muted transition group-open:rotate-45">+</span>
+    <details open={open} className="group border-b border-line py-3.5 last:border-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-[13.5px] font-extrabold">
+        {title}<span className="grid size-6 place-items-center rounded-full bg-page text-muted transition group-open:rotate-45 group-open:bg-gold-soft group-open:text-brand-deep">+</span>
       </summary>
       <div className="mt-2.5 flex flex-wrap gap-1.5">{children}</div>
     </details>
@@ -31,8 +31,8 @@ function FilterGroup({ title, children, open = true }: { title: string; children
 function Opt({ on, onClick, children, count }: { on: boolean; onClick: () => void; children: React.ReactNode; count?: number }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={cx("flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-bold transition", on ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand hover:text-brand")}>
-      {on && <Check size={13} />}{children}{count != null && <span className={cx("text-[10px]", on ? "text-white/80" : "text-muted")}>{count}</span>}
+      className={cx("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-bold transition", on ? "border-brand-deep bg-brand-deep text-white" : "border-line bg-white hover:border-brand-deep/50 hover:text-brand-deep")}>
+      {on && <Check size={13} className="text-gold" />}{children}{count != null && <span className={cx("text-[10px]", on ? "text-white/80" : "text-muted")}>{count}</span>}
     </button>
   );
 }
@@ -190,7 +190,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
       <div className="space-y-2.5 pt-3">
         {[["discount", "عليه خصم"], ["in_stock", "متوفر فقط"], ["fast_delivery", "توصيل سريع"]].map(([k, l]) => (
           <label key={k} className="flex cursor-pointer items-center gap-2.5 text-sm font-bold">
-            <input type="checkbox" className="size-4 accent-[var(--brand)]" checked={!!get(k)} onChange={(e) => setParams({ [k]: e.target.checked ? 1 : "" })} />{l}
+            <input type="checkbox" className="size-4 accent-[var(--brand-deep)]" checked={!!get(k)} onChange={(e) => setParams({ [k]: e.target.checked ? 1 : "" })} />{l}
           </label>
         ))}
       </div>
@@ -199,12 +199,18 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
 
   return (
     <section ref={topRef} id="wasla-products" aria-labelledby="catalog-title" className="scroll-mt-28">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <h2 id="catalog-title" className="h-title !text-lg sm:!text-2xl">{title || "منتجات وصلة"}</h2>
-        {variant === "home" && <Link href="/shop" className="text-xs font-extrabold text-brand sm:btn sm:btn-soft sm:btn-sm">عرض الكل ←</Link>}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">{get("q") ? "نتائج البحث" : "المتجر"}</p>
+          <h1 id="catalog-title" className="h-title mt-1">{get("q") ? `«${get("q")}»` : title || "منتجات وصلة"}</h1>
+        </div>
+        {variant === "home" && <Link href="/shop" className="text-sm font-extrabold text-brand-deep hover:text-brand">عرض الكل ←</Link>}
+        {variant === "shop" && (
+          <button type="button" onClick={() => imgRef.current?.click()} className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-brand-deep transition hover:border-gold hover:bg-gold-soft">
+            <Camera size={16} /> ابحثي بصورة
+          </button>
+        )}
       </div>
-
-      {variant === "shop" && <ShopSearch value={get("q")} onSearch={(q) => setParams({ q })} onImage={() => imgRef.current?.click()} />}
       <input ref={imgRef} type="file" accept="image/*" hidden onChange={onImage} />
 
       {facets.categories?.length > 0 && (
@@ -214,8 +220,8 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
               const on = String(c.id) === get("category_id") || (!c.id && !get("category_id"));
               return (
                 <button key={c.id || "all"} role="tab" aria-selected={on} onClick={() => setParams({ category_id: on ? "" : c.id, subcategory_id: "" })}
-                  className={cx("group flex shrink-0 items-center gap-1.5 rounded-full border-2 py-1 pe-3 ps-1 text-xs font-extrabold transition sm:gap-2 sm:py-1.5 sm:pe-4 sm:ps-1.5 sm:text-[13px]", on ? "border-brand bg-brand text-white shadow-[0_8px_18px_-10px_var(--brand)]" : "border-line bg-white hover:border-brand/50")}>
-                  <span className={cx("grid size-7 place-items-center rounded-full text-sm transition sm:size-8 sm:text-base", on ? "bg-white/20" : "bg-brand-soft group-hover:scale-110")}>{c.icon || "🛍️"}</span>{c.name}
+                  className={cx("shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold transition", on ? "bg-brand-deep text-white shadow-[inset_0_-3px_0_var(--gold)]" : "bg-white text-ink/75 ring-1 ring-line hover:text-brand hover:ring-brand/40")}>
+                  {c.name}
                 </button>
               );
             })}
@@ -231,20 +237,20 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
       <div className="grid gap-5 lg:grid-cols-[17rem_1fr]">
         {filtersOpen && <button aria-label="إغلاق الفلاتر" className="fixed inset-0 z-[90] bg-slate-900/50 lg:hidden" onClick={() => setFiltersOpen(false)} />}
         <aside className={cx("lg:sticky lg:top-24 lg:self-start", filtersOpen ? "fixed inset-x-0 bottom-0 z-[100] flex max-h-[88dvh] animate-pop flex-col rounded-t-3xl bg-card shadow-pop lg:static lg:max-h-none lg:rounded-none lg:bg-transparent lg:shadow-none" : "hidden lg:block")} aria-label="الفلاتر">
-          <div className="card flex flex-1 flex-col overflow-hidden lg:max-h-[calc(100dvh-8rem)]">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <div><h3 className="text-base font-extrabold">فلاتر المنتجات</h3>{active > 0 && <p className="text-xs font-bold text-brand">{active} مفعّل</p>}</div>
+          <div className="flex flex-1 flex-col overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-line lg:max-h-[calc(100dvh-11rem)]">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3.5">
+              <div className="flex items-center gap-2"><SlidersHorizontal size={17} className="text-brand" /><h3 className="text-[15px] font-extrabold">الفلاتر</h3>{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] font-extrabold text-brand-deep">{active}</span>}</div>
               <div className="flex items-center gap-1"><button onClick={clearAll} className="btn btn-ghost btn-sm">مسح الكل</button>
                 <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق" className="grid size-8 place-items-center rounded-full hover:bg-brand-soft lg:hidden"><X size={18} /></button></div>
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-1">{FiltersPanel}</div>
-            <div className="border-t border-line p-3 lg:hidden"><button className="btn btn-primary btn-block" onClick={() => setFiltersOpen(false)}>عرض النتائج ({meta.total ?? 0})</button></div>
+            <div className="border-t border-line p-3 lg:hidden"><button className="btn btn-gold btn-block !rounded-full" onClick={() => setFiltersOpen(false)}>عرض النتائج ({meta.total ?? 0})</button></div>
           </div>
         </aside>
 
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <button onClick={() => setFiltersOpen(true)} className="btn btn-outline btn-sm lg:hidden"><SlidersHorizontal size={15} /> فلاتر{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand text-[10px] text-white">{active}</span>}</button>
+            <button onClick={() => setFiltersOpen(true)} className="flex items-center gap-1.5 rounded-full bg-brand-deep px-4 py-2 text-[13px] font-extrabold text-white lg:hidden"><SlidersHorizontal size={15} /> فلاتر{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] text-brand-deep">{active}</span>}</button>
             <p className="text-sm font-bold text-muted">{imgMode.active ? products.length : meta.total ?? 0} منتج</p>
             <div className="ms-auto flex items-center gap-2">
               <label className="sr-only" htmlFor="sort">الترتيب</label>
@@ -257,7 +263,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
           {activeChips().length > 0 && (
             <div className="mb-3 flex flex-wrap gap-1.5">
               {activeChips().map((c) => (
-                <button key={c.k} onClick={() => c.k === "price" ? setParams({ min_price: "", max_price: "" }) : setParams({ [c.k]: "", ...(c.k === "category_id" ? { subcategory_id: "" } : {}) })} className="badge badge-brand !py-1.5 hover:bg-brand-soft/70">{c.label} <X size={12} /></button>
+                <button key={c.k} onClick={() => c.k === "price" ? setParams({ min_price: "", max_price: "" }) : setParams({ [c.k]: "", ...(c.k === "category_id" ? { subcategory_id: "" } : {}) })} className="badge !py-1.5 bg-gold-soft text-brand-deep ring-1 ring-gold/60 hover:bg-gold">{c.label} <X size={12} /></button>
               ))}
             </div>
           )}
@@ -273,7 +279,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
           {loading || imgMode.busy ? <ProductGridSkeleton n={variant === "home" ? 8 : 12} /> : products.length === 0 ? (
             <EmptyState icon="🔎" title="ما في نتائج بهالفلاتر" text="جرّبي تغيير البحث أو إزالة بعض الفلاتر." action={<button className="btn btn-primary" onClick={clearAll}>مسح الفلاتر</button>} />
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
               {products.map((p, i) => <ProductCard key={p.id} product={p} compare match={p._match} priority={i < 4} />)}
             </div>
           )}

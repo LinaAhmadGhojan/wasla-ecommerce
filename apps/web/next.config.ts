@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` },
       { source: "/storage/:path*", destination: `${API_ORIGIN}/storage/:path*` },
+      // Laravel serves product photos from public/products/<id>/<color>/<file>
+      { source: "/products/:id/:color/:file", destination: `${API_ORIGIN}/products/:id/:color/:file` },
     ];
   },
 };
