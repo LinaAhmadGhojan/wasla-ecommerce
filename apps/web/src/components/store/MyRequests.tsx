@@ -67,7 +67,7 @@ export function MyRequests() {
               </div>
             </li>))}</ul>
       ) : loading ? <PageLoader /> : !rows.length ? (
-        <EmptyState icon={mode === "active" ? "🎉" : "📦"} title={mode === "active" ? "ما في طلبات نشطة هلّق" : "ما في طلبات سابقة"} action={mode === "active" ? <div className="flex flex-wrap justify-center gap-2"><Link href="/shop" className="btn btn-primary">تسوّقي الآن</Link><Link href="/express" className="btn btn-outline">اطلبي أكل</Link></div> : undefined} />
+        <EmptyState icon={mode === "active" ? "🎉" : "📦"} title={mode === "active" ? "ما في طلبات نشطة هلّق" : "ما في طلبات سابقة"} action={mode === "active" ? <div className="flex flex-wrap justify-center gap-2"><Link href="/" className="btn btn-primary">تسوّقي الآن</Link><Link href="/express" className="btn btn-outline">اطلبي أكل</Link></div> : undefined} />
       ) : (
         <ul className="space-y-3">{rows.map((r) => {
           const express = r.type === "errand" || r.type === "express";

@@ -121,7 +121,7 @@ export function CartView() {
       )}
 
       {empty ? (
-        <EmptyState icon="🛒" title="سلتك فارغة" text="ابدأي بإضافة منتجات من المتجر أو من المطاعم القريبة." action={<div className="flex flex-wrap justify-center gap-2"><Link href="/shop" className="btn btn-primary">تصفّحي المنتجات</Link><Link href="/express" className="btn btn-outline">طلباتي — أكل</Link></div>} />
+        <EmptyState icon="🛒" title="سلتك فارغة" text="ابدأي بإضافة منتجات من المتجر أو من المطاعم القريبة." action={<div className="flex flex-wrap justify-center gap-2"><Link href="/" className="btn btn-primary">تصفّحي المنتجات</Link><Link href="/express" className="btn btn-outline">طلباتي — أكل</Link></div>} />
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
           <div className="space-y-5">

@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bike, ChevronLeft, ChevronRight, Globe2, Headset, ShieldCheck, Store, Truck, UtensilsCrossed, Wallet } from "lucide-react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { WaslaMark } from "@/components/Logo";
+import { CatalogBrowser } from "./CatalogBrowser";
+import { type LucideIcon, Baby, Dumbbell, Moon, Shirt, Sparkles, User, Footprints, ShoppingBag, Gem, Home as HomeIcon, Tag, LayoutGrid, ArrowLeft, Bike, ChevronLeft, ChevronRight, Globe2, Headset, ShieldCheck, Store, Truck, UtensilsCrossed, Wallet } from "lucide-react";
 import { api } from "@/lib/api";
 import { getRecentlyViewedIds, rememberChannel } from "@/lib/local";
 import { useAuth } from "@/components/providers";
@@ -119,7 +122,7 @@ function Rail({ title, eyebrow, href, children }: { title: string; eyebrow?: str
   );
 }
 
-const SEE_ALL: Record<string, string> = { trending: "/shop?section=bestsellers", new_arrivals: "/shop?section=new", recommended: "/shop?section=recommended", top_rated: "/shop?section=top_rated", recently_viewed: "/shop", favorites: "/favorites" };
+const SEE_ALL: Record<string, string> = { trending: "/?section=bestsellers", new_arrivals: "/?section=new", recommended: "/?section=recommended", top_rated: "/?section=top_rated", recently_viewed: "/", favorites: "/favorites" };
 
 export function HomeSections() {
   const { user, ready } = useAuth();
@@ -172,7 +175,7 @@ export function CategoryCards() {
       <div className="mb-3"><p className="eyebrow">تصنيفات</p><h2 className="h-title">تسوقي حسب الفئة</h2></div>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
         {cats.map((c) => (
-          <Link key={c.id} href={`/shop?category_id=${c.id}`} className="card group flex flex-col items-center gap-1.5 !rounded-2xl px-1.5 py-3.5 text-center transition hover:-translate-y-1 hover:border-brand">
+          <Link key={c.id} href={`/?category_id=${c.id}`} className="card group flex flex-col items-center gap-1.5 !rounded-2xl px-1.5 py-3.5 text-center transition hover:-translate-y-1 hover:border-brand">
             <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-2xl transition group-hover:scale-110">{c.icon || "🛍️"}</span>
             <span className="text-[12px] font-extrabold leading-tight">{c.name}</span>
           </Link>
@@ -189,7 +192,7 @@ export function IdeaCard() {
         <div>
           <h2 className="text-2xl font-extrabold sm:text-3xl">متاجر كثيرة… <span className="text-amber-300">وصلة واحدة</span></h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">نجمع لكِ الأفضل من أكثر من مصدر — تسوقي من وصلة ومن أشهر المتاجر العالمية في مكان واحد، وتابعي طلبك خطوة بخطوة.</p>
-          <div className="mt-5 flex flex-wrap gap-2.5"><Link href="/shop" className="btn btn-white btn-lg">ابدئي التسوق</Link><Link href="/browse" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">تسوق عالمي</Link></div>
+          <div className="mt-5 flex flex-wrap gap-2.5"><Link href="/" className="btn btn-white btn-lg">ابدئي التسوق</Link><Link href="/browse" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">تسوق عالمي</Link></div>
         </div>
         <Img src="/brand/illustrations/onboarding-many-stores.png" alt="متاجر كثيرة وصلة واحدة" className="mx-auto max-h-60 w-auto object-contain drop-shadow-2xl" fallback="🛒" />
       </div>
@@ -221,77 +224,63 @@ function SectionHead({ eyebrow, title, href, cta = "عرض الكل" }: { eyebro
   );
 }
 
-/** دوائر الفئات بصور من منتجات الفئة نفسها. */
+/** أيقونة لكل فئة حسب اسمها أو الـ slug. */
+const CAT_ICONS: [RegExp, LucideIcon][] = [
+  [/kid|child|baby|أطفال|طفل|بيبي|مواليد/i, Baby],
+  [/sport|رياض/i, Dumbbell],
+  [/sleep|pajama|نوم|بيجام/i, Moon],
+  [/teen|يافع/i, Shirt],
+  [/women|نسائ|نساء|بنات/i, Sparkles],
+  [/men|رجال/i, User],
+  [/shoe|حذاء|أحذية|شوز/i, Footprints],
+  [/bag|حقيب|شنط/i, ShoppingBag],
+  [/access|إكسسوار|اكسسوار|مجوهر/i, Gem],
+  [/beauty|تجميل|مكياج/i, Sparkles],
+  [/home|منزل|بيت/i, HomeIcon],
+];
+const catIcon = (c: any): LucideIcon => CAT_ICONS.find(([re]) => re.test(`${c.slug || ""} ${c.name || ""}`))?.[1] || Tag;
+
+/** دوائر صغيرة بأيقونة لكل فئة — بتختار الفئة بنفس الصفحة. */
 function CategoryCircles() {
+  const sp = useSearchParams();
+  const current = sp.get("category_id") || "";
   const [cats, setCats] = useState<any[]>([]);
   useEffect(() => {
-    (async () => {
-      try {
-        const all: any[] = (await api.get("/categories")) || [];
-        const top = all.filter((c) => !c.parent_id).slice(0, 8);
-        const withPics = await Promise.all(top.map(async (c) => {
-          if (c.image) return c;
-          // الصورة من أول منتج بالفئة أو بأي فئة فرعية تحتها
-          for (const id of [c.id, ...all.filter((x) => x.parent_id === c.id).map((x) => x.id)]) {
-            try { const d = await api.get("/v1/catalog", { category_id: id, per_page: 1 }); const img = d?.data?.[0]?.image; if (img) return { ...c, image: img }; } catch { /* next */ }
-          }
-          return c;
-        }));
-        setCats(withPics);
-      } catch { /* ignore */ }
-    })();
+    api.get("/categories").then((all: any[]) => setCats((all || []).filter((c) => !c.parent_id).slice(0, 12))).catch(() => {});
   }, []);
-  if (!cats.length) return null;
+  const circle = (key: string, href: string, label: string, on: boolean, Icon: LucideIcon) => (
+    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className="group flex w-16 shrink-0 flex-col items-center gap-1.5 text-center sm:w-[4.5rem]">
+      <span className={cx("grid size-12 place-items-center rounded-full transition sm:size-14",
+        on ? "bg-gold text-brand-deep shadow-[0_8px_18px_-8px_rgba(255,201,51,.9)]" : "bg-white text-brand group-hover:-translate-y-0.5 group-hover:bg-gold-soft")}>
+        <Icon size={22} strokeWidth={2} />
+      </span>
+      <span className={cx("text-[11.5px] font-bold leading-tight sm:text-[12.5px]", on ? "text-gold" : "text-white/95")}>{label}</span>
+    </Link>
+  );
   return (
-    <section aria-label="الفئات">
-      <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1 sm:gap-7">
-        {cats.map((c) => (
-          <Link key={c.id} href={`/shop?category_id=${c.id}`} className="group flex w-[4.5rem] shrink-0 flex-col items-center gap-2 text-center sm:w-24">
-            <span className="relative grid size-[4.5rem] place-items-center overflow-hidden rounded-full bg-brand-tint ring-2 ring-gold/0 ring-offset-2 ring-offset-page transition group-hover:ring-gold sm:size-24">
-              {c.image ? <Img src={c.image} alt={c.name} className="size-full object-cover transition duration-500 group-hover:scale-110" /> : <span className="text-3xl">{c.icon || "🛍️"}</span>}
-            </span>
-            <span className="text-[12px] font-extrabold leading-tight sm:text-[13px]">{c.name}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <div className="no-scrollbar flex gap-2 overflow-x-auto sm:gap-4" aria-label="الفئات">
+      {circle("all", "/#wasla-products", "الكل", !current, LayoutGrid)}
+      {cats.map((c) => circle(String(c.id), `/?category_id=${c.id}#wasla-products`, c.name, current === String(c.id), catIcon(c)))}
+    </div>
   );
 }
 
-const FEED_TABS = [
-  { key: "all", label: "لكِ", params: { sort: "newest" } },
-  { key: "new", label: "وصل حديثاً", params: { section: "new" } },
-  { key: "bestsellers", label: "الأكثر مبيعاً", params: { section: "bestsellers" } },
-  { key: "offers", label: "العروض", params: { section: "offers" } },
-  { key: "top_rated", label: "الأعلى تقييماً", params: { section: "top_rated" } },
-];
-
-/** المنتجات فوراً — تبويبات متل شي إن وشبكة منتجات. */
-function ProductFeed() {
-  const [tab, setTab] = useState(FEED_TABS[0]);
-  const items = useCatalog({ per_page: 12, ...tab.params });
+/** المتاجر العالمية: شي إن، نون، أمازون… */
+function GlobalStrip() {
   return (
-    <section aria-label="المنتجات">
-      <div className="no-scrollbar -mx-3 mb-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-        {FEED_TABS.map((t) => (
-          <button key={t.key} onClick={() => setTab(t)} aria-pressed={tab.key === t.key}
-            className={cx("shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold transition",
-              tab.key === t.key ? "bg-brand-deep text-white shadow-[inset_0_-3px_0_var(--gold)]" : "bg-white text-ink/75 ring-1 ring-line hover:text-brand hover:ring-brand/40")}>
-            {t.label}
-          </button>
+    <div className="mt-4 flex items-center gap-2.5 border-t border-white/15 pt-4">
+      <span className="shrink-0 text-[12px] font-extrabold text-gold sm:text-[13px]">من متاجر عالمية</span>
+      <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto">
+        {PLATFORMS.map((p) => (
+          <Link key={p.slug} href={`/browse/${p.slug}`} aria-label={p.name} title={p.name}
+            className="block w-24 shrink-0 overflow-hidden rounded-xl bg-white ring-2 ring-transparent transition hover:-translate-y-0.5 hover:ring-gold sm:w-28">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.logo} alt={p.name} width={200} height={64} decoding="async" className="block aspect-[200/64] w-full" />
+          </Link>
         ))}
-        <Link href="/shop" className="ms-auto flex shrink-0 items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-[13px] font-extrabold text-brand-deep hover:bg-gold-strong">
-          كل المنتجات والفلاتر <ArrowLeft size={15} />
-        </Link>
       </div>
-      {!items ? <ProductGridSkeleton n={8} /> : items.length === 0 ? (
-        <div className="rounded-2xl bg-white p-10 text-center text-sm text-muted ring-1 ring-line">ما في منتجات بهالقسم هلق — جرّبي «لكِ» أو «وصل حديثاً».</div>
-      ) : (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
-          {items.map((p, n) => <ProductCard key={p.id} product={p} priority={n < 4} />)}
-        </div>
-      )}
-    </section>
+      <Link href="/buy-from-anywhere" className="hidden shrink-0 rounded-full bg-gold px-3.5 py-1.5 text-[12.5px] font-extrabold text-brand-deep hover:bg-gold-strong sm:block">الصقي رابط ←</Link>
+    </div>
   );
 }
 
@@ -357,15 +346,23 @@ function TrustRow() {
   );
 }
 
+/** الرئيسية = المتجر: فئات بشريط تيل، وتحتها المنتجات مع الفلاتر فوراً. */
 export function HomePage() {
   return (
-    <div className="wrap space-y-8 pb-6 pt-5 sm:space-y-12">
-      <CategoryCircles />
-      <ProductFeed />
-      <PromoBand />
-      <TrustRow />
-      <HomeSections />
-      <WorldAndExpress />
-    </div>
+    <>
+      <section className="relative overflow-hidden pb-4 pt-4 text-white sm:pb-5 sm:pt-5" style={{ background: "linear-gradient(160deg, var(--brand) 0%, var(--brand-strong) 55%, var(--brand-deep) 100%)" }}>
+        <div className="wrap relative">
+          <Suspense fallback={<div className="h-20" />}><CategoryCircles /></Suspense>
+          <GlobalStrip />
+        </div>
+      </section>
+      <div className="wrap space-y-10 pb-6 pt-6 sm:space-y-14 sm:pt-8">
+        <Suspense fallback={<ProductGridSkeleton n={8} />}><CatalogBrowser variant="home" title="منتجات وصلة" /></Suspense>
+        <PromoBand />
+        <TrustRow />
+        <HomeSections />
+        <WorldAndExpress />
+      </div>
+    </>
   );
 }

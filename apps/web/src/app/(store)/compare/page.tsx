@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CompareView } from "@/components/store/Social";
-export const metadata: Metadata = { title: "مقارنة المنتجات" };
-export default function Page() { return <Suspense><CompareView /></Suspense>; }
+import { redirect } from "next/navigation";
+
+/** المقارنة انشالت من المتجر. */
+export default function Page() { redirect("/"); }

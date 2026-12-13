@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Clock, Filter, Flame, Search, SlidersHorizontal, TrendingUp, X } from "lucide-react";
+import { takeQueuedImage } from "@/lib/imageSearch";
 import { api, errMsg } from "@/lib/api";
 import { cx, formatNum, productUrl } from "@/lib/format";
 import { clearRecentSearches, getRecentSearches, pushRecentSearch, removeRecentSearch } from "@/lib/local";
@@ -88,6 +89,14 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
     return () => { alive = false; };
   }, [qs, cfg.currency.aed_to_syp, variant]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // زر الكاميرا بالهيدر بيختار الصورة بنفسه وبيبعتها لهون
+  useEffect(() => {
+    const run = () => { const f = takeQueuedImage(); if (f) searchImage(f); };
+    run();
+    window.addEventListener("wasla:image-search", run);
+    return () => window.removeEventListener("wasla:image-search", run);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     document.body.style.overflow = filtersOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -124,16 +133,25 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
 
   async function onImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = "";
+    if (file) await searchImage(file);
+  }
+
+  async function searchImage(file: File) {
+    document.getElementById("wasla-products")?.scrollIntoView({ behavior: "smooth", block: "start" });
     setImgMode({ active: true, busy: true, error: "" });
     try {
       const fd = new FormData(); fd.append("image", file);
       const r = await api.post("/v1/products/search-by-image", fd);
-      setImgResults((r.data || []).map((p: any) => ({ ...p, _match: p.score ? `${Math.round(p.score * 100)}%` : null })));
+      // Laravel بيرجّع { score, match, product } لكل نتيجة
+      setImgResults((r.data || []).map((h: any) => {
+        const p = h.product || h;
+        return { ...p, _match: h.match || (h.score ? `${Math.round(h.score * 100)}%` : null) };
+      }));
       setImgMode({ active: true, busy: false, error: r.data?.length ? "" : "ما لقينا منتجات مشابهة." });
     } catch (err) {
       setImgMode({ active: true, busy: false, error: errMsg(err, "تعذر البحث بالصورة.") });
-    } finally { e.target.value = ""; }
+    }
   }
 
   const SECTION_SORT: Record<string, string> = { bestsellers: "bestsellers", most_viewed: "most_viewed", top_rated: "top_rated", new: "newest", flash: "discount", offers: "discount" };
@@ -201,11 +219,10 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
     <section ref={topRef} id="wasla-products" aria-labelledby="catalog-title" className="scroll-mt-28">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">{get("q") ? "نتائج البحث" : "المتجر"}</p>
+          <p className="eyebrow">{get("q") ? "نتائج البحث" : `${meta.total ?? 0} منتج`}</p>
           <h1 id="catalog-title" className="h-title mt-1">{get("q") ? `«${get("q")}»` : title || "منتجات وصلة"}</h1>
         </div>
-        {variant === "home" && <Link href="/shop" className="text-sm font-extrabold text-brand-deep hover:text-brand">عرض الكل ←</Link>}
-        {variant === "shop" && (
+        {(
           <button type="button" onClick={() => imgRef.current?.click()} className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-extrabold text-brand-deep transition hover:border-gold hover:bg-gold-soft">
             <Camera size={16} /> ابحثي بصورة
           </button>
@@ -215,7 +232,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
 
       {facets.categories?.length > 0 && (
         <div className="mb-3 mt-1">
-          <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist" aria-label="التصنيفات">
+          <div className={cx("no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0", variant === "home" && "hidden")} role="tablist" aria-label="التصنيفات">
             {[{ id: "", name: "الكل", icon: "✨" }, ...facets.categories].map((c: any) => {
               const on = String(c.id) === get("category_id") || (!c.id && !get("category_id"));
               return (
@@ -238,10 +255,10 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
         {filtersOpen && <button aria-label="إغلاق الفلاتر" className="fixed inset-0 z-[90] bg-slate-900/50 lg:hidden" onClick={() => setFiltersOpen(false)} />}
         <aside className={cx("lg:sticky lg:top-24 lg:self-start", filtersOpen ? "fixed inset-x-0 bottom-0 z-[100] flex max-h-[88dvh] animate-pop flex-col rounded-t-3xl bg-card shadow-pop lg:static lg:max-h-none lg:rounded-none lg:bg-transparent lg:shadow-none" : "hidden lg:block")} aria-label="الفلاتر">
           <div className="flex flex-1 flex-col overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-line lg:max-h-[calc(100dvh-11rem)]">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3.5">
-              <div className="flex items-center gap-2"><SlidersHorizontal size={17} className="text-brand" /><h3 className="text-[15px] font-extrabold">الفلاتر</h3>{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] font-extrabold text-brand-deep">{active}</span>}</div>
-              <div className="flex items-center gap-1"><button onClick={clearAll} className="btn btn-ghost btn-sm">مسح الكل</button>
-                <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق" className="grid size-8 place-items-center rounded-full hover:bg-brand-soft lg:hidden"><X size={18} /></button></div>
+            <div className="flex items-center justify-between gap-2 bg-brand-deep px-4 py-3.5 text-white">
+              <div className="flex items-center gap-2"><SlidersHorizontal size={17} className="text-gold" /><h3 className="text-[15px] font-extrabold">الفلاتر</h3>{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] font-extrabold text-brand-deep">{active}</span>}</div>
+              <div className="flex items-center gap-1"><button onClick={clearAll} className="btn btn-sm text-gold hover:bg-white/10">مسح الكل</button>
+                <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق" className="grid size-8 place-items-center rounded-full hover:bg-white/10 lg:hidden"><X size={18} /></button></div>
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-1">{FiltersPanel}</div>
             <div className="border-t border-line p-3 lg:hidden"><button className="btn btn-gold btn-block !rounded-full" onClick={() => setFiltersOpen(false)}>عرض النتائج ({meta.total ?? 0})</button></div>
@@ -280,7 +297,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
             <EmptyState icon="🔎" title="ما في نتائج بهالفلاتر" text="جرّبي تغيير البحث أو إزالة بعض الفلاتر." action={<button className="btn btn-primary" onClick={clearAll}>مسح الفلاتر</button>} />
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
-              {products.map((p, i) => <ProductCard key={p.id} product={p} compare match={p._match} priority={i < 4} />)}
+              {products.map((p, i) => <ProductCard key={p.id} product={p} match={p._match} priority={i < 4} />)}
             </div>
           )}
 

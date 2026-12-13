@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/ui";
-import { CatalogBrowser } from "@/components/store/CatalogBrowser";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "المتجر", description: "تصفّحي منتجات وصلة: فلاتر ذكية، بحث بالصورة، ومقارنة." };
-
-export default function ShopPage() {
-  return (
-    <div className="wrap py-5 sm:py-7">
-      <Suspense fallback={<PageLoader />}><CatalogBrowser variant="shop" title="كل المنتجات" /></Suspense>
-    </div>
-  );
+/** صفحة المتجر صارت هي الرئيسية — الروابط القديمة بتروح للرئيسية بنفس الفلاتر. */
+export default async function ShopPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) if (typeof v === "string") qs.set(k, v);
+  const s = qs.toString();
+  redirect(s ? `/?${s}#wasla-products` : "/");
 }

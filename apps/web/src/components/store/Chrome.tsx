@@ -32,7 +32,7 @@ export function Footer() {
         <div>
           <h4 className="mb-3 text-sm font-extrabold text-white">تسوق</h4>
           <ul className="space-y-2 text-sm">
-            {[["/shop", "المتجر"], ["/browse", "تسوق عالمي"], ["/buy-from-anywhere", "لصق رابط منتج"], ["/compare", "مقارنة المنتجات"], ["/cart", "السلة"]].map(([h, l]) => (
+            {[["/", "المتجر"], ["/browse", "تسوق عالمي"], ["/buy-from-anywhere", "لصق رابط منتج"], ["/compare", "مقارنة المنتجات"], ["/cart", "السلة"]].map(([h, l]) => (
               <li key={h}><Link className="text-white/75 hover:text-white" href={h}>{l}</Link></li>
             ))}
           </ul>
@@ -82,7 +82,7 @@ export function BottomNav() {
         { key: "orders", href: "/my-requests", label: "متابعة", icon: ClipboardList, on: path.startsWith("/my-requests") || path.startsWith("/orders") },
       ]
     : [
-        { key: "home", href: "/", label: "الرئيسية", icon: Home, on: path === "/" || path.startsWith("/shop") || path.startsWith("/product") },
+        { key: "home", href: "/", label: "الرئيسية", icon: Home, on: path === "/" || path.startsWith("/product") },
         { key: "express", href: "/express", label: "أكل", icon: UtensilsCrossed, on: false },
         { key: "cart", href: "/cart", label: "السلة", icon: ShoppingCart, on: path.startsWith("/cart") || path.startsWith("/checkout") },
         { key: "browse", href: "/browse", label: "عالمي", icon: Globe, on: path.startsWith("/browse") || path.startsWith("/buy-from-anywhere") },
