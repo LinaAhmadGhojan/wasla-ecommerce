@@ -146,7 +146,7 @@ export function CheckoutView() {
 
   if (!ready || cartLoading || loadingAddr) return <PageLoader text="جاري تحميل الدفع…" />;
   if (!user) return <div className="wrap py-10"><EmptyState icon="🔐" title="سجّلي دخولك لإتمام الطلب" text="لتأكيد الطلب وتتبعه لازم يكون عندك حساب." action={<Link href="/login?redirect=/checkout" className="btn btn-primary btn-lg">دخول / تسجيل</Link>} /></div>;
-  if (!storeLines.length) return <div className="wrap py-10"><EmptyState icon="🛒" title="لا توجد منتجات للدفع" text={lines.length ? "سلتك تحتوي أطباقاً من «طلباتي» فقط — أكملي طلب الطعام من السلة." : "سلتك فارغة."} action={<Link href={lines.length ? "/cart" : "/shop"} className="btn btn-primary">{lines.length ? "العودة للسلة" : "تصفّحي المنتجات"}</Link>} /></div>;
+  if (!storeLines.length) return <div className="wrap py-10"><EmptyState icon="🛒" title="لا توجد منتجات للدفع" text={lines.length ? "سلتك تحتوي أطباقاً من «طلباتي» فقط — أكملي طلب الطعام من السلة." : "سلتك فارغة."} action={<Link href={lines.length ? "/cart" : "/"} className="btn btn-primary">{lines.length ? "العودة للسلة" : "تصفّحي المنتجات"}</Link>} /></div>;
 
   const steps: [Step, string][] = [["choose", "العنوان"], ["map", "الخريطة"], ["payment", "الدفع"]];
   const idx = steps.findIndex(([k]) => k === step);

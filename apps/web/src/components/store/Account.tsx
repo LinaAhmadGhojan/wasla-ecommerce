@@ -24,7 +24,7 @@ export function OrderConfirmation() {
     Promise.all(ids.map((id) => api.get(`/orders/${id}`))).then(setOrders).catch(() => setOrders([])).finally(() => setLoading(false));
   }, [ready, user, sp]);
   if (loading) return <PageLoader />;
-  if (!orders.length) return <div className="wrap py-10"><EmptyState icon="🔎" title="ما لقينا هالطلب" action={<Link href="/shop" className="btn btn-primary">العودة للمتجر</Link>} /></div>;
+  if (!orders.length) return <div className="wrap py-10"><EmptyState icon="🔎" title="ما لقينا هالطلب" action={<Link href="/" className="btn btn-primary">العودة للمتجر</Link>} /></div>;
   return (
     <div className="wrap max-w-3xl space-y-5 py-8">
       <div className="card relative overflow-hidden !rounded-3xl bg-gradient-to-br from-brand to-brand-deep p-8 text-center text-white">
@@ -47,7 +47,7 @@ export function OrderConfirmation() {
           </section>
         );
       })}
-      <div className="text-center"><Link href="/shop" className="btn btn-outline">تسوّقي المزيد</Link></div>
+      <div className="text-center"><Link href="/" className="btn btn-outline">تسوّقي المزيد</Link></div>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function Invoice({ id }: { id: string }) {
       <div className="no-print mb-4 flex justify-between"><Link href={`/orders/${id}/track`} className="btn btn-outline btn-sm">← تتبع الطلب</Link><button className="btn btn-primary btn-sm" onClick={() => window.print()}><Printer size={15} /> طباعة / حفظ PDF</button></div>
       <article className="card !rounded-2xl p-6 sm:p-9" id="invoice">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand pb-5">
-          <div><WaslaLogo className="text-brand" markClass="h-11" textClass="text-3xl" /><p className="mt-2 text-xs text-muted">وصلة — سوق إلكتروني سوري</p></div>
+          <div><WaslaLogo markClass="h-12 w-12" textClass="text-3xl" /><p className="mt-2 text-xs text-muted">وصلة — سوق إلكتروني سوري</p></div>
           <div className="text-end"><h1 className="text-2xl font-extrabold text-brand-strong">فاتورة</h1><p className="ltr font-bold">{inv.invoice_number}</p><p className="text-xs text-muted">تاريخ الطلب: {dateAr(inv.placed_at, true)}</p><span className="badge badge-brand mt-1">{inv.status_label}</span></div>
         </header>
         <section className="grid gap-5 py-5 text-sm sm:grid-cols-2">

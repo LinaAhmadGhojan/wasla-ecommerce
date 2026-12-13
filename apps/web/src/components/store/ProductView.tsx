@@ -187,7 +187,7 @@ export function ProductView({ id }: { id: number | string }) {
   const swipe = (dx: number) => { if (Math.abs(dx) < 45 || gallery.length < 2) return; setGi((i) => (dx < 0 ? Math.min(gallery.length - 1, i + 1) : Math.max(0, i - 1))); };
 
   if (loading) return <PageLoader text="جاري تحميل المنتج…" />;
-  if (!p) return <div className="wrap py-10"><EmptyState icon="😕" title="المنتج غير موجود" text="ربما أُزيل أو تغيّر الرابط." action={<Link href="/shop" className="btn btn-primary">العودة للمتجر</Link>} /></div>;
+  if (!p) return <div className="wrap py-10"><EmptyState icon="😕" title="المنتج غير موجود" text="ربما أُزيل أو تغيّر الرابط." action={<Link href="/" className="btn btn-primary">العودة للمتجر</Link>} /></div>;
 
   const specRows = (p.specs || []).filter((r: any) => r.label || r.value);
   if (selected?.sku && !specRows.some((r: any) => String(r.label).toUpperCase() === "SKU")) specRows.push({ label: "SKU", value: selected.sku });
@@ -204,9 +204,9 @@ export function ProductView({ id }: { id: number | string }) {
     <div className="wrap pb-28 pt-4 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-bold text-muted" aria-label="مسار التنقل">
-        <Link href="/" className="hover:text-brand">الرئيسية</Link><span>/</span><Link href="/shop" className="hover:text-brand">المتجر</Link>
-        {p.category?.parent && <><span>/</span><Link href={`/shop?category_id=${p.category.parent.id}`} className="hover:text-brand">{p.category.parent.name}</Link></>}
-        {p.category && <><span>/</span><Link href={`/shop?category_id=${p.category.id}`} className="hover:text-brand">{p.category.name}</Link></>}
+        <Link href="/" className="hover:text-brand">الرئيسية</Link><span>/</span><Link href="/" className="hover:text-brand">المتجر</Link>
+        {p.category?.parent && <><span>/</span><Link href={`/?category_id=${p.category.parent.id}`} className="hover:text-brand">{p.category.parent.name}</Link></>}
+        {p.category && <><span>/</span><Link href={`/?category_id=${p.category.id}`} className="hover:text-brand">{p.category.name}</Link></>}
       </nav>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -242,7 +242,7 @@ export function ProductView({ id }: { id: number | string }) {
         {/* buy panel */}
         <div className="card card-pad !rounded-3xl">
           <div className="mb-2 flex items-center justify-between gap-2">
-            {p.brand ? <Link href={`/shop?brand_id=${p.brand.id}`} className="badge badge-brand !px-3 !py-1 text-xs">{p.brand.name}</Link> : <span />}
+            {p.brand ? <Link href={`/?brand_id=${p.brand.id}`} className="badge badge-brand !px-3 !py-1 text-xs">{p.brand.name}</Link> : <span />}
             <div className="flex gap-1.5">
               <button onClick={heart} aria-pressed={wl.has(Number(id))} className={cx("btn btn-sm", wl.has(Number(id)) ? "btn-soft" : "btn-outline")}><Heart size={15} className={cx(wl.has(Number(id)) && "fill-rose-500 stroke-rose-500")} /> {wl.has(Number(id)) ? "محفوظ" : "مفضلة"}</button>
               <button onClick={share} className="btn btn-outline btn-sm"><Share2 size={15} /> مشاركة</button>
@@ -384,7 +384,7 @@ export function ProductView({ id }: { id: number | string }) {
 
       {related.length > 0 && (
         <section className="mt-8"><h2 className="h-title mb-3">منتجات مشابهة</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{related.map((r) => <ProductCard key={r.id} product={r} compare />)}</div></section>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{related.map((r) => <ProductCard key={r.id} product={r} />)}</div></section>
       )}
 
       {/* mobile sticky buy bar */}

@@ -150,7 +150,7 @@ export function FavoritesView() {
             <span className="flex gap-1"><input autoFocus className="input !min-h-9 !w-40 !py-1" placeholder="اسم القائمة" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && createList()} /><button className="btn btn-primary btn-sm" onClick={createList}>إضافة</button><button className="btn btn-ghost btn-sm" onClick={() => setNewName(null)}><X size={14} /></button></span>}
           {cur && !cur.is_default && <button className="btn btn-ghost btn-sm ms-auto !text-danger" onClick={delList}><Trash2 size={14} /> حذف القائمة</button>}
         </div>
-        {!items ? <ProductGridSkeleton n={4} /> : !items.length ? <EmptyState icon="💗" title="القائمة فاضية" text="اضغطي القلب على أي منتج لحفظه هون." action={<Link href="/shop" className="btn btn-primary">تصفّحي المنتجات</Link>} /> : (
+        {!items ? <ProductGridSkeleton n={4} /> : !items.length ? <EmptyState icon="💗" title="القائمة فاضية" text="اضغطي القلب على أي منتج لحفظه هون." action={<Link href="/" className="btn btn-primary">تصفّحي المنتجات</Link>} /> : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">{items.filter((w) => w.product).map((w) => {
             const p = w.product; return (
               <article key={w.id} className="card flex flex-col overflow-hidden">
@@ -186,7 +186,7 @@ export function CompareView() {
     api.get("/v1/catalog/compare", { ids: ids.join(",") }).then(setData).catch(() => setData({ products: [], rows: [] }));
   }, [ids]);
   if (!data) return <PageLoader />;
-  if (data.products.length < 1) return <div className="wrap py-10"><EmptyState icon="⚖️" title="ما في منتجات للمقارنة" text="اضغطي أيقونة المقارنة على بطاقات المنتجات (لحد 3)." action={<Link href="/shop" className="btn btn-primary">تصفّحي المنتجات</Link>} /></div>;
+  if (data.products.length < 1) return <div className="wrap py-10"><EmptyState icon="⚖️" title="ما في منتجات للمقارنة" text="اضغطي أيقونة المقارنة على بطاقات المنتجات (لحد 3)." action={<Link href="/" className="btn btn-primary">تصفّحي المنتجات</Link>} /></div>;
   const best = (row: any) => { if (row.key !== "price" && row.key !== "sale_price") return -1; const nums = row.values.map((v: string) => Number(String(v).replace(/[^\d]/g, "")) || Infinity); const m = Math.min(...nums); return m === Infinity ? -1 : nums.indexOf(m); };
   return (
     <div className="wrap py-6">
@@ -224,7 +224,7 @@ export function StorePage({ id }: { id: string }) {
     if (!user) return router.push(`/login?redirect=/stores/${id}`);
     try { if (following) { await api.delete(`/v1/stores/${id}/follow`); setFollowers((n) => n - 1); } else { await api.post(`/v1/stores/${id}/follow`); setFollowers((n) => n + 1); } setFollowing(!following); toast(following ? "ألغيتِ المتابعة" : "صرتِ تتابعين المتجر", "info"); } catch (e) { toast(errMsg(e), "err"); }
   }
-  if (err) return <div className="wrap py-10"><EmptyState icon="🏬" title="المتجر غير موجود" action={<Link href="/shop" className="btn btn-primary">للمتجر</Link>} /></div>;
+  if (err) return <div className="wrap py-10"><EmptyState icon="🏬" title="المتجر غير موجود" action={<Link href="/" className="btn btn-primary">للمتجر</Link>} /></div>;
   if (!d) return <PageLoader />;
   const s = d.store;
   return (

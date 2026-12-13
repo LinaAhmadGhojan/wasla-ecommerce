@@ -14,6 +14,9 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-tint: var(--brand-tint);
   --color-accent: var(--accent);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-gold-soft: var(--gold-soft);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -23,28 +26,32 @@
   --color-warn: #b45309;
   --color-danger: #b91c1c;
   --radius-card: 1.1rem;
-  --shadow-card: 0 1px 2px rgb(8 60 70 / 0.05), 0 8px 24px -12px rgb(8 60 70 / 0.18);
-  --shadow-pop: 0 18px 50px -18px rgb(8 60 70 / 0.35);
+  --shadow-card: 0 1px 2px rgb(5 62 72 / 0.04), 0 10px 30px -18px rgb(5 62 72 / 0.22);
+  --shadow-pop: 0 24px 60px -24px rgb(5 62 72 / 0.4);
   --animate-fade-in: fade-in 0.35s ease both;
   --animate-pop: pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
 }
 
 :root {
-  --brand: #0c8499;
-  --brand-strong: #086a7d;
-  --brand-deep: #053f4d;
-  --brand-soft: #cfeaf0;
-  --brand-tint: #e6f5f8;
+  /* هوية وصلة: تيل عميق + أصفر الشعار + خلفية عاجية هادية */
+  --brand: #0d8693;
+  --brand-strong: #00707a;
+  --brand-deep: #00535d;
+  --brand-soft: #d3eef0;
+  --brand-tint: #ecf8f9;
   --accent: #c4681a;
-  --ink: #0f2f37;
-  --muted: #55747c;
-  --line: #c3dfe5;
-  --page: #dcf0f4;
+  --gold: #ffc933;
+  --gold-strong: #f2b400;
+  --gold-soft: #fff4d1;
+  --ink: #0f2c31;
+  --muted: #66797d;
+  --line: #ebe4d6;
+  --page: #f8f5ee;
   --card: #ffffff;
-  --header-from: #0e93a8;
-  --header-to: #07586a;
-  --ring: 12 132 153;
+  --header-from: #0d8693;
+  --header-to: #00535d;
+  --ring: 13 134 147;
   color-scheme: light;
 }
 
@@ -97,7 +104,7 @@ html[data-channel="express"] body {
 img, video, svg { max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
-::selection { background: var(--brand); color: #fff; }
+::selection { background: var(--gold); color: var(--brand-deep); }
 :focus-visible { outline: 2px solid rgb(var(--ring)); outline-offset: 2px; border-radius: 6px; }
 }
 
@@ -109,19 +116,21 @@ button { font: inherit; cursor: pointer; }
   .wrap { @apply mx-auto w-full max-w-[1240px] px-3 sm:px-5; }
   .card { @apply rounded-[var(--radius-card)] border border-line bg-card shadow-card; }
   .card-pad { @apply p-4 sm:p-5; }
-  .h-title { @apply text-xl font-extrabold tracking-tight text-ink sm:text-2xl; }
-  .eyebrow { @apply text-xs font-bold tracking-wide text-brand; }
+  .h-title { @apply text-xl font-extrabold tracking-tight text-ink sm:text-[1.65rem]; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.18em] text-brand before:h-0.5 before:w-5 before:rounded-full before:bg-gold before:content-['']; }
   .muted { @apply text-muted; }
 
   /* buttons */
   .btn { @apply inline-flex min-h-10 select-none items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50; }
   .btn-primary { @apply bg-brand text-white shadow-[0_6px_16px_-8px_var(--brand)] hover:bg-brand-strong; }
-  .btn-cta { @apply bg-gradient-to-l from-[#11a3b9] to-[#0c8499] text-white shadow-[0_10px_22px_-10px_#0c8499] hover:brightness-105 active:scale-[.98]; }
+  .btn-cta { @apply bg-gold text-brand-deep shadow-[0_10px_24px_-12px_var(--gold-strong)] hover:bg-gold-strong active:scale-[.98]; }
   .btn-soft { @apply bg-brand-soft text-brand-strong hover:bg-brand-soft/70; }
   .btn-outline { @apply border border-line bg-card text-ink hover:border-brand hover:text-brand; }
   .btn-ghost { @apply text-brand hover:bg-brand-soft/70; }
   .btn-danger { @apply bg-danger text-white hover:bg-red-800; }
   .btn-white { @apply bg-white text-brand-strong shadow hover:bg-brand-tint; }
+  .btn-gold { @apply bg-gold text-brand-deep shadow-[0_10px_24px_-12px_var(--gold-strong)] hover:bg-gold-strong; }
+  .btn-dark { @apply bg-brand-deep text-white hover:bg-brand-strong; }
   .btn-sm { @apply min-h-8 rounded-lg px-3 py-1.5 text-xs; }
   .btn-lg { @apply min-h-12 rounded-2xl px-6 text-base; }
   .btn-block { @apply w-full; }
@@ -135,7 +144,7 @@ button { font: inherit; cursor: pointer; }
 
   /* chips / badges */
   .chip { @apply inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-card px-3.5 py-1.5 text-[13px] font-bold text-muted transition hover:border-brand hover:text-brand; }
-  .chip-on { @apply border-brand bg-brand text-white hover:text-white; }
+  .chip-on { @apply border-brand-deep bg-brand-deep text-white hover:text-white; }
   .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold; }
   .badge-brand { @apply bg-brand-soft text-brand-strong; }
   .badge-ok { @apply bg-emerald-100 text-emerald-800; }
@@ -168,4 +177,26 @@ button { font: inherit; cursor: pointer; }
 @media print {
   .no-print { display: none !important; }
   body { background: #fff !important; padding: 0 !important; }
+}
+
+/* ── حركات الشعار ── */
+.wasla-check { stroke-dasharray: 280; stroke-dashoffset: 280; animation: wasla-draw 0.7s 0.2s ease-out forwards; }
+.wasla-smile { stroke-dasharray: 125; stroke-dashoffset: 125; animation: wasla-draw 0.6s 0.75s ease-out forwards; }
+.wasla-bag { transform-box: fill-box; transform-origin: 50% 100%; }
+.wasla-logo:hover .wasla-bag { animation: wasla-bob 0.6s ease-in-out; }
+@keyframes wasla-draw { to { stroke-dashoffset: 0; } }
+@keyframes wasla-bob { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(-3%); } 60% { transform: rotate(4deg); } }
+
+/* ── شريط الإعلانات المتحرك ── */
+.marquee { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(50%); } }
+
+/* ── ظهور ناعم للأقسام ── */
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wasla-check, .wasla-smile { animation: none; stroke-dashoffset: 0; }
+  .wasla-logo:hover .wasla-bag, .marquee, .rise { animation: none; }
 }

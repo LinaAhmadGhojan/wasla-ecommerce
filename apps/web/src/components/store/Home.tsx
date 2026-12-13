@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bike, ChevronLeft, ChevronRight, Globe2, Headset, ShieldCheck, Store, Truck, UtensilsCrossed, Wallet } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { WaslaMark } from "@/components/Logo";
+import { CatalogBrowser } from "./CatalogBrowser";
+import { type LucideIcon, Baby, Dumbbell, Moon, Shirt, Sparkles, User, Footprints, ShoppingBag, Gem, Home as HomeIcon, Tag, LayoutGrid, ArrowLeft, Bike, ChevronLeft, ChevronRight, Globe2, Headset, ShieldCheck, Store, Truck, UtensilsCrossed, Wallet } from "lucide-react";
 import { api } from "@/lib/api";
 import { getRecentlyViewedIds, rememberChannel } from "@/lib/local";
 import { useAuth } from "@/components/providers";
-import { Img, PageLoader } from "@/components/ui";
-import { CatalogBrowser } from "./CatalogBrowser";
+import { Img } from "@/components/ui";
+import { cx } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
 import { ProductGridSkeleton } from "./ProductCard";
 
@@ -36,7 +39,7 @@ export function ServiceTiles({ active = "store" }: { active?: string }) {
 export function ChannelCards({ active = "store" }: { active?: "store" | "express" }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:gap-4" aria-label="اختر نوع التسوق">
-      <Link href="/" onClick={() => rememberChannel("store")} className={`group relative overflow-hidden rounded-3xl p-3.5 text-white shadow-[0_18px_36px_-20px_#07586a] transition hover:-translate-y-0.5 sm:p-5 ${active === "store" ? "ring-4 ring-[#0b7a8c]/25" : ""}`} style={{ background: "linear-gradient(135deg,#0e93a8,#07586a)" }}>
+      <Link href="/" onClick={() => rememberChannel("store")} className={`group relative overflow-hidden rounded-3xl p-3.5 text-white shadow-[0_18px_36px_-20px_#00535d] transition hover:-translate-y-0.5 sm:p-5 ${active === "store" ? "ring-4 ring-[#0d8693]/25" : ""}`} style={{ background: "linear-gradient(135deg,#0d8693,#00535d)" }}>
         <span className="pointer-events-none absolute -start-6 -top-8 size-32 rounded-full bg-white/10 transition group-hover:scale-125" />
         <span className="relative flex items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/20 sm:size-14"><Store className="size-6 sm:size-7" /></span>
@@ -119,7 +122,7 @@ function Rail({ title, eyebrow, href, children }: { title: string; eyebrow?: str
   );
 }
 
-const SEE_ALL: Record<string, string> = { trending: "/shop?section=bestsellers", new_arrivals: "/shop?section=new", recommended: "/shop?section=recommended", top_rated: "/shop?section=top_rated", recently_viewed: "/shop", favorites: "/favorites" };
+const SEE_ALL: Record<string, string> = { trending: "/?section=bestsellers", new_arrivals: "/?section=new", recommended: "/?section=recommended", top_rated: "/?section=top_rated", recently_viewed: "/", favorites: "/favorites" };
 
 export function HomeSections() {
   const { user, ready } = useAuth();
@@ -148,7 +151,8 @@ export function HomeSections() {
   const PERSONAL = ["recently_viewed", "favorites"];
   // a tiny catalogue would repeat the same products in every rail — only show the rails when there is enough variety
   const variety = new Set(sections.filter((s) => !PERSONAL.includes(s.key)).flatMap((s) => (s.products || []).map((p: any) => p.id))).size;
-  const visible = sections.filter((s) => (s.products?.length || s.login_required) && (PERSONAL.includes(s.key) || variety > 12));
+  // أقسام «سجّلي دخولك» ما بتطلع للزائرة — بتخرّب شكل الصفحة
+  const visible = sections.filter((s) => s.products?.length && (PERSONAL.includes(s.key) || variety > 12));
   return (
     <div className="space-y-7">
       {visible.map((s) => (
@@ -171,7 +175,7 @@ export function CategoryCards() {
       <div className="mb-3"><p className="eyebrow">تصنيفات</p><h2 className="h-title">تسوقي حسب الفئة</h2></div>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
         {cats.map((c) => (
-          <Link key={c.id} href={`/shop?category_id=${c.id}`} className="card group flex flex-col items-center gap-1.5 !rounded-2xl px-1.5 py-3.5 text-center transition hover:-translate-y-1 hover:border-brand">
+          <Link key={c.id} href={`/?category_id=${c.id}`} className="card group flex flex-col items-center gap-1.5 !rounded-2xl px-1.5 py-3.5 text-center transition hover:-translate-y-1 hover:border-brand">
             <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-2xl transition group-hover:scale-110">{c.icon || "🛍️"}</span>
             <span className="text-[12px] font-extrabold leading-tight">{c.name}</span>
           </Link>
@@ -188,7 +192,7 @@ export function IdeaCard() {
         <div>
           <h2 className="text-2xl font-extrabold sm:text-3xl">متاجر كثيرة… <span className="text-amber-300">وصلة واحدة</span></h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">نجمع لكِ الأفضل من أكثر من مصدر — تسوقي من وصلة ومن أشهر المتاجر العالمية في مكان واحد، وتابعي طلبك خطوة بخطوة.</p>
-          <div className="mt-5 flex flex-wrap gap-2.5"><Link href="/shop" className="btn btn-white btn-lg">ابدئي التسوق</Link><Link href="/browse" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">تسوق عالمي</Link></div>
+          <div className="mt-5 flex flex-wrap gap-2.5"><Link href="/" className="btn btn-white btn-lg">ابدئي التسوق</Link><Link href="/browse" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">تسوق عالمي</Link></div>
         </div>
         <Img src="/brand/illustrations/onboarding-many-stores.png" alt="متاجر كثيرة وصلة واحدة" className="mx-auto max-h-60 w-auto object-contain drop-shadow-2xl" fallback="🛒" />
       </div>
@@ -197,20 +201,170 @@ export function IdeaCard() {
   );
 }
 
+/* ─────────────── الصفحة الرئيسية الجديدة ─────────────── */
+
+function useCatalog(params: Record<string, any>) {
+  const [items, setItems] = useState<any[] | null>(null);
+  const key = JSON.stringify(params);
+  useEffect(() => {
+    let alive = true;
+    api.get("/v1/catalog", params).then((d) => alive && setItems(d?.data || [])).catch(() => alive && setItems([]));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return items;
+}
+
+function SectionHead({ eyebrow, title, href, cta = "عرض الكل" }: { eyebrow: string; title: string; href?: string; cta?: string }) {
+  return (
+    <div className="mb-5 flex items-end justify-between gap-3">
+      <div><p className="eyebrow">{eyebrow}</p><h2 className="h-title mt-1.5">{title}</h2></div>
+      {href && <Link href={href} className="group flex items-center gap-1.5 text-sm font-extrabold text-brand-deep hover:text-brand">{cta} <ArrowLeft size={16} className="transition group-hover:-translate-x-1" /></Link>}
+    </div>
+  );
+}
+
+/** أيقونة لكل فئة حسب اسمها أو الـ slug. */
+const CAT_ICONS: [RegExp, LucideIcon][] = [
+  [/kid|child|baby|أطفال|طفل|بيبي|مواليد/i, Baby],
+  [/sport|رياض/i, Dumbbell],
+  [/sleep|pajama|نوم|بيجام/i, Moon],
+  [/teen|يافع/i, Shirt],
+  [/women|نسائ|نساء|بنات/i, Sparkles],
+  [/men|رجال/i, User],
+  [/shoe|حذاء|أحذية|شوز/i, Footprints],
+  [/bag|حقيب|شنط/i, ShoppingBag],
+  [/access|إكسسوار|اكسسوار|مجوهر/i, Gem],
+  [/beauty|تجميل|مكياج/i, Sparkles],
+  [/home|منزل|بيت/i, HomeIcon],
+];
+const catIcon = (c: any): LucideIcon => CAT_ICONS.find(([re]) => re.test(`${c.slug || ""} ${c.name || ""}`))?.[1] || Tag;
+
+/** دوائر صغيرة بأيقونة لكل فئة — بتختار الفئة بنفس الصفحة. */
+function CategoryCircles() {
+  const sp = useSearchParams();
+  const current = sp.get("category_id") || "";
+  const [cats, setCats] = useState<any[]>([]);
+  useEffect(() => {
+    api.get("/categories").then((all: any[]) => setCats((all || []).filter((c) => !c.parent_id).slice(0, 12))).catch(() => {});
+  }, []);
+  const circle = (key: string, href: string, label: string, on: boolean, Icon: LucideIcon) => (
+    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className="group flex min-w-14 shrink-0 flex-col items-center gap-1 text-center">
+      <span className={cx("grid size-11 place-items-center rounded-full transition sm:size-12",
+        on ? "bg-brand-deep text-gold shadow-[0_10px_20px_-10px_rgba(0,83,93,.9)]" : "bg-white text-brand shadow-[0_6px_16px_-10px_rgba(0,83,93,.5)] ring-1 ring-gold/40 group-hover:-translate-y-0.5 group-hover:ring-brand/40")}>
+        <Icon size={20} strokeWidth={2} />
+      </span>
+      <span className={cx("whitespace-nowrap text-[11.5px] font-bold leading-tight sm:text-[12px]", on ? "text-brand-deep" : "text-ink/80")}>{label}</span>
+    </Link>
+  );
+  return (
+    <div className="no-scrollbar flex gap-3 overflow-x-auto sm:gap-5" aria-label="الفئات">
+      {circle("all", "/#wasla-products", "الكل", !current, LayoutGrid)}
+      {cats.map((c) => circle(String(c.id), `/?category_id=${c.id}#wasla-products`, c.name, current === String(c.id), catIcon(c)))}
+    </div>
+  );
+}
+
+/** المتاجر العالمية: شي إن، نون، أمازون… */
+function GlobalStrip() {
+  return (
+    <div className="mt-2.5 flex items-center gap-2.5 border-t border-gold/40 pt-2.5 lg:mt-0 lg:shrink-0 lg:border-s lg:border-t-0 lg:ps-5 lg:pt-0">
+      <span className="shrink-0 text-[12px] font-extrabold text-brand-deep">من متاجر عالمية</span>
+      <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto lg:flex-none lg:overflow-visible">
+        {PLATFORMS.map((p) => (
+          <Link key={p.slug} href={`/browse/${p.slug}`} aria-label={p.name} title={p.name}
+            className="block w-20 shrink-0 overflow-hidden rounded-lg ring-2 ring-transparent transition hover:-translate-y-0.5 hover:ring-gold xl:w-[5.5rem]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.logo} alt={p.name} width={200} height={64} decoding="async" className="block aspect-[200/64] w-full" />
+          </Link>
+        ))}
+      </div>
+
+    </div>
+  );
+}
+
+function PromoBand() {
+  return (
+    <section className="relative overflow-hidden rounded-[1.5rem] bg-gold px-6 py-6 text-brand-deep sm:px-10">
+      <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 95 Q300 140 600 95 T1200 95" fill="none" stroke="#00535d" strokeOpacity=".12" strokeWidth="3" />
+      </svg>
+      <div className="relative flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-lg font-extrabold sm:text-xl">بدك قطعة مش موجودة عنا؟</p>
+          <p className="text-sm font-bold text-brand-deep/75">الصقي رابطها من شي إن أو تيمو أو نون، ونحنا منجيبها لعندك.</p>
+        </div>
+        <Link href="/buy-from-anywhere" className="btn btn-dark btn-lg !rounded-full px-7">الصقي الرابط</Link>
+      </div>
+    </section>
+  );
+}
+
+function WorldAndExpress() {
+  return (
+    <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
+      <div className="card !rounded-[1.5rem] p-6 sm:p-7">
+        <p className="eyebrow">تسوق عالمي</p>
+        <h3 className="mt-1.5 text-xl font-extrabold">من أشهر المتاجر… بالليرة السورية</h3>
+        <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+          {PLATFORMS.map((p) => (
+            <Link key={p.slug} href={`/buy-from-anywhere?platform=${p.slug}`} aria-label={p.name} className="overflow-hidden rounded-xl ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-gold">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.logo} alt={p.name} width={200} height={64} className="block aspect-[200/64] w-full" />
+            </Link>
+          ))}
+        </div>
+      </div>
+      <Link href="/express" className="group relative overflow-hidden rounded-[1.5rem] p-6 text-white shadow-card sm:p-7" style={{ background: "linear-gradient(135deg,#e08a2a,#8a4b12)" }}>
+        <span className="absolute -bottom-14 -end-10 size-48 rounded-full bg-white/10 transition group-hover:scale-110" />
+        <p className="text-[11px] font-extrabold tracking-[0.2em] text-gold">✦ طلباتي</p>
+        <h3 className="mt-2 text-xl font-extrabold">أكل ومشاوير بدمشق</h3>
+        <p className="mt-2 text-sm text-white/85">مطاعم قريبة، توصيل سريع، وشحن طرود.</p>
+        <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#8a4b12]">اكتشفي <ArrowLeft size={15} /></span>
+      </Link>
+    </section>
+  );
+}
+
+function TrustRow() {
+  const items = [
+    { icon: Truck, t: "توصيل لكل المحافظات", d: "مع تتبّع حي" },
+    { icon: Wallet, t: "أسعار بالليرة", d: "بدون مفاجآت" },
+    { icon: ShieldCheck, t: "دفع آمن", d: "شام كاش · الهرم · الفؤاد" },
+    { icon: Headset, t: "دعم واتساب", d: "منرد بسرعة" },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-y-5 border-y border-line py-6 md:grid-cols-4">
+      {items.map(({ icon: I, t, d }) => (
+        <div key={t} className="flex items-center gap-3 px-2">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold-soft text-brand-deep ring-1 ring-gold/50"><I size={20} strokeWidth={1.8} /></span>
+          <div className="min-w-0"><p className="truncate text-[13.5px] font-extrabold">{t}</p><p className="truncate text-xs text-muted">{d}</p></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** الرئيسية = المتجر: فئات بشريط تيل، وتحتها المنتجات مع الفلاتر فوراً. */
 export function HomePage() {
   return (
     <>
-    <div className="bg-gradient-to-b from-[var(--header-to)] via-[var(--brand)]/55 to-transparent pb-5 pt-3 sm:pb-8">
-      <div className="wrap"><ServiceTiles active="store" /></div>
-    </div>
-    <div className="wrap -mt-1 space-y-3 pb-2.5 sm:space-y-6 sm:pb-5">
-      <GlobalStores />
-      <Suspense fallback={<PageLoader />}><CatalogBrowser variant="home" /></Suspense>
-      <TrustStrip />
-      <CategoryCards />
-      <HomeSections />
-      <IdeaCard />
-    </div>
+      <section className="relative border-b border-gold/40 py-2.5 sm:py-3" style={{ background: "linear-gradient(180deg, #fff4d1 0%, #fffaeb 100%)" }}>
+        <div className="wrap relative">
+          <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
+            <div className="min-w-0 flex-1"><Suspense fallback={<div className="h-20" />}><CategoryCircles /></Suspense></div>
+            <GlobalStrip />
+          </div>
+        </div>
+      </section>
+      <div className="wrap space-y-8 pb-6 pt-3 sm:space-y-12 sm:pt-4">
+        <Suspense fallback={<ProductGridSkeleton n={8} />}><CatalogBrowser variant="home" title="منتجات وصلة" /></Suspense>
+        <PromoBand />
+        <TrustRow />
+        <HomeSections />
+        <WorldAndExpress />
+      </div>
     </>
   );
 }

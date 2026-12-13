@@ -1,5 +1,5 @@
 import { Header } from "@/components/store/Header";
-import { BottomNav, CompareBar, Footer } from "@/components/store/Chrome";
+import { BottomNav, Footer } from "@/components/store/Chrome";
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,7 +7,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <Header />
       <main id="main" className="min-h-[60vh]">{children}</main>
       <Footer />
-      <CompareBar />
       <BottomNav />
     </>
   );

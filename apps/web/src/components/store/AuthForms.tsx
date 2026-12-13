@@ -19,8 +19,8 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
         <span className="absolute -start-20 -top-24 size-72 rounded-full bg-white/10" />
         <span className="absolute -bottom-24 -end-16 size-72 rounded-full bg-white/10" />
         <div className="relative">
-          <WaslaLogo markClass="h-11" textClass="text-3xl" />
-          <h2 className="mt-8 text-3xl font-extrabold leading-snug">متاجر كثيرة…<br /><span className="text-amber-300">وصلة واحدة</span></h2>
+          <WaslaLogo tone="light" ring markClass="h-16 w-16" textClass="text-4xl" />
+          <h2 className="mt-8 text-3xl font-extrabold leading-snug">متاجر كثيرة…<br /><span className="text-gold">وصلة واحدة</span></h2>
           <ul className="mt-8 space-y-4 text-sm text-white/90">
             {[[Sparkles, "منتجات محلية وشي إن والمتاجر العالمية بمكان واحد"], [Truck, "توصيل لكل المحافظات وتتبع حي لطلبك"], [ShieldCheck, "دفع آمن بشام كاش والهرم والفؤاد"], [KeyRound, "رصيد ومكافآت على كل تقييم"]].map(([I, t]: any) => (
               <li key={t} className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white/15"><I size={18} /></span>{t}</li>
@@ -29,7 +29,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
         </div>
       </aside>
       <div className="card mx-auto w-full max-w-md !rounded-[2rem] p-6 sm:p-8">
-        <WaslaMark className="mx-auto h-14 text-brand lg:hidden" />
+        <WaslaMark ring className="mx-auto h-20 w-20 lg:hidden" />
         <h1 className="mt-2 text-center text-2xl font-extrabold lg:mt-0 lg:text-start">{title}</h1>
         {subtitle && <p className="mb-5 mt-1 text-center text-sm text-muted lg:text-start">{subtitle}</p>}
         {children}
