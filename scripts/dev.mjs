@@ -5,6 +5,10 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+// The FastAPI demo seeds customer@wasla.test etc., so the login page may show them here.
+// Against Laravel (API_ORIGIN) they don't exist and the box stays hidden.
+process.env.NEXT_PUBLIC_DEMO_ACCOUNTS ??= "1";
+
 const root = path.resolve(import.meta.dirname, "..");
 const api = path.join(root, "apps", "api");
 const web = path.join(root, "apps", "web");
