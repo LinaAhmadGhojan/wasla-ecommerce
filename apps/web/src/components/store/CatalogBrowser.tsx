@@ -20,7 +20,7 @@ const DEFAULT_SORTS: Record<string, string> = { newest: "الأحدث", bestsell
 
 function FilterGroup({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="group border-b border-line py-3.5 last:border-0">
+    <details open={open} className="group border-b border-line py-3 last:border-0">
       <summary className="flex cursor-pointer list-none items-center justify-between text-[13.5px] font-extrabold">
         {title}<ChevronDown size={16} className="text-muted transition group-open:rotate-180" />
       </summary>
@@ -240,34 +240,42 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[15.5rem_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[15rem_1fr]">
         {filtersOpen && <button aria-label="إغلاق الفلاتر" className="fixed inset-0 z-[90] bg-slate-900/50 lg:hidden" onClick={() => setFiltersOpen(false)} />}
         <aside className={cx("lg:sticky lg:top-24 lg:self-start", filtersOpen ? "fixed inset-x-0 bottom-0 z-[100] flex max-h-[88dvh] animate-pop flex-col rounded-t-3xl bg-card shadow-pop lg:static lg:max-h-none lg:rounded-none lg:bg-transparent lg:shadow-none" : "hidden lg:block")} aria-label="الفلاتر">
           <div className="flex flex-1 flex-col overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-line lg:max-h-[calc(100dvh-11rem)]">
-            <div className="flex items-center justify-between gap-2 bg-brand-deep px-4 py-3.5 text-white">
+            <div className="flex items-center justify-between gap-2 bg-brand-deep px-3.5 py-2.5 text-white">
               <div className="flex items-center gap-2"><SlidersHorizontal size={17} className="text-gold" /><h3 className="text-[15px] font-extrabold">الفلاتر</h3>{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] font-extrabold text-brand-deep">{active}</span>}</div>
               <div className="flex items-center gap-1"><button onClick={clearAll} className="btn btn-sm text-gold hover:bg-white/10">مسح الكل</button>
                 <button onClick={() => setFiltersOpen(false)} aria-label="إغلاق" className="grid size-8 place-items-center rounded-full hover:bg-white/10 lg:hidden"><X size={18} /></button></div>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-1">{FiltersPanel}</div>
+            <div className="flex-1 overflow-y-auto px-3.5 py-0.5">{FiltersPanel}</div>
             <div className="border-t border-line p-3 lg:hidden"><button className="btn btn-gold btn-block !rounded-full" onClick={() => setFiltersOpen(false)}>عرض النتائج ({meta.total ?? 0})</button></div>
           </div>
         </aside>
 
         <div className="min-w-0">
-          <div className="no-scrollbar -mx-3 mb-3 flex gap-1 overflow-x-auto border-b border-line px-3 sm:mx-0 sm:px-0" role="tablist" aria-label="عرض حسب">
+          <div className="mb-3 flex items-end gap-3 border-b border-line">
+          <div className="no-scrollbar -ms-3 flex min-w-0 flex-1 gap-0.5 overflow-x-auto ps-3 sm:ms-0 sm:ps-0" role="tablist" aria-label="عرض حسب">
             {QUICK_SECTIONS.filter((k) => k === "all" || sections[k]).map((k) => {
               const on = section === k && !imgMode.active;
               return (
                 <button key={k} role="tab" aria-selected={on} onClick={() => pickSection(k)}
-                  className={cx("relative shrink-0 px-3.5 pb-2.5 pt-1 text-[13.5px] font-extrabold transition", on ? "text-brand-deep" : "text-muted hover:text-ink")}>
+                  className={cx("relative shrink-0 px-3 pb-2.5 pt-1 text-[13.5px] font-extrabold transition", on ? "text-brand-deep" : "text-muted hover:text-ink")}>
                   {k === "all" ? "الكل" : sections[k]}
                   <span className={cx("absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-gold transition", on ? "opacity-100" : "opacity-0")} />
                 </button>
               );
             })}
           </div>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="hidden shrink-0 items-center gap-3 pb-1.5 lg:flex">
+            <p className="text-[13px] font-bold text-muted"><b className="text-ink">{imgMode.active ? products.length : meta.total ?? 0}</b> منتج</p>
+            <select aria-label="الترتيب" className="select !w-auto !min-w-0 !rounded-full !border-line !bg-white !py-1 !ps-3.5 !pe-8 !text-[12.5px] font-bold" value={get("sort") || "newest"} onChange={(e) => setParams({ sort: e.target.value === "newest" ? "" : e.target.value })}>
+              {Object.entries(sorts).map(([k, l]) => <option key={k} value={k}>{l as string}</option>)}
+            </select>
+          </div>
+          </div>
+          <div className="mb-3 flex flex-wrap items-center gap-2 lg:hidden">
             <button onClick={() => setFiltersOpen(true)} className="flex items-center gap-1.5 rounded-full bg-brand-deep px-4 py-2 text-[13px] font-extrabold text-white lg:hidden"><SlidersHorizontal size={15} /> فلاتر{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-gold text-[10px] text-brand-deep">{active}</span>}</button>
             <p className="text-[13px] font-bold text-muted"><b className="text-ink">{imgMode.active ? products.length : meta.total ?? 0}</b> منتج</p>
             <div className="ms-auto flex items-center gap-2">
@@ -297,7 +305,7 @@ export function CatalogBrowser({ variant = "shop", title }: { variant?: "home" |
           {loading || imgMode.busy ? <ProductGridSkeleton n={variant === "home" ? 8 : 12} /> : products.length === 0 ? (
             <EmptyState icon="🔎" title="ما في نتائج بهالفلاتر" text="جرّبي تغيير البحث أو إزالة بعض الفلاتر." action={<button className="btn btn-primary" onClick={clearAll}>مسح الفلاتر</button>} />
           ) : (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 sm:grid-cols-3 sm:gap-x-4 xl:grid-cols-4">
               {products.map((p, i) => <ProductCard key={p.id} product={p} match={p._match} priority={i < 4} />)}
             </div>
           )}

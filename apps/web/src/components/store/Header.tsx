@@ -147,7 +147,7 @@ function AnnounceBar() {
   ));
   return (
     <div className="overflow-hidden bg-gold text-[12.5px] font-extrabold text-brand-deep" aria-label="عروض وصلة">
-      <div className="marquee h-8 items-center whitespace-nowrap">{row}{row}</div>
+      <div className="marquee h-7 items-center whitespace-nowrap">{row}{row}</div>
     </div>
   );
 }
@@ -171,7 +171,7 @@ function CategoryNav({ path }: { path: string }) {
     })();
   }, []);
   const link = (href: string, label: string, on: boolean) => (
-    <Link key={href} href={href} className={cx("relative py-3 text-[13.5px] font-bold transition hover:text-gold", on ? "text-gold" : "text-white/90",
+    <Link key={href} href={href} className={cx("relative py-2.5 text-[13.5px] font-bold transition hover:text-gold", on ? "text-gold" : "text-white/90",
       "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:rounded-full after:bg-gold after:transition after:content-['']", on ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100")}>{label}</Link>
   );
   return (
@@ -199,12 +199,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 text-white shadow-[0_14px_30px_-22px_rgba(0,40,46,.8)]" style={{ background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-strong) 100%)" }}>
       <AnnounceBar />
-      <div className="wrap flex items-center gap-3 py-2.5 lg:gap-8 lg:py-3">
+      <div className="wrap flex items-center gap-3 py-1.5 lg:gap-8 lg:py-2">
         <button onClick={() => setMenu((v) => !v)} aria-label={menu ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menu} className="grid size-10 place-items-center rounded-full hover:bg-white/15 lg:hidden">
           {menu ? <X size={22} /> : <Menu size={22} />}
         </button>
         <Link href={express ? "/express" : "/"} aria-label="وصلة — الرئيسية" className="shrink-0">
-          <WaslaLogo tone="light" ring markClass="h-11 w-11 sm:h-14 sm:w-14" textClass="text-[1.6rem] sm:text-[2rem]" />
+          <WaslaLogo tone="light" ring markClass="h-10 w-10 sm:h-12 sm:w-12" textClass="text-[1.5rem] sm:text-[1.8rem]" />
         </Link>
 
         <Suspense fallback={<div className="hidden h-11 flex-1 lg:block" />}>
@@ -220,7 +220,7 @@ export function Header() {
         </nav>
       </div>
 
-      <div className="wrap pb-2.5 lg:hidden">
+      <div className="wrap pb-2 lg:hidden">
         <Suspense fallback={<div className="h-11" />}><SearchBox channel={channel} /></Suspense>
       </div>
 

@@ -249,16 +249,16 @@ function CategoryCircles() {
     api.get("/categories").then((all: any[]) => setCats((all || []).filter((c) => !c.parent_id).slice(0, 12))).catch(() => {});
   }, []);
   const circle = (key: string, href: string, label: string, on: boolean, Icon: LucideIcon) => (
-    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className="group flex w-16 shrink-0 flex-col items-center gap-1.5 text-center sm:w-[4.5rem]">
-      <span className={cx("grid size-12 place-items-center rounded-full transition sm:size-14",
+    <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className="group flex min-w-14 shrink-0 flex-col items-center gap-1 text-center">
+      <span className={cx("grid size-11 place-items-center rounded-full transition sm:size-12",
         on ? "bg-brand-deep text-gold shadow-[0_10px_20px_-10px_rgba(0,83,93,.9)]" : "bg-white text-brand shadow-[0_6px_16px_-10px_rgba(0,83,93,.5)] ring-1 ring-gold/40 group-hover:-translate-y-0.5 group-hover:ring-brand/40")}>
-        <Icon size={22} strokeWidth={2} />
+        <Icon size={20} strokeWidth={2} />
       </span>
-      <span className={cx("text-[11.5px] font-bold leading-tight sm:text-[12.5px]", on ? "text-brand-deep" : "text-ink/80")}>{label}</span>
+      <span className={cx("whitespace-nowrap text-[11.5px] font-bold leading-tight sm:text-[12px]", on ? "text-brand-deep" : "text-ink/80")}>{label}</span>
     </Link>
   );
   return (
-    <div className="no-scrollbar flex gap-2 overflow-x-auto sm:gap-4" aria-label="الفئات">
+    <div className="no-scrollbar flex gap-3 overflow-x-auto sm:gap-5" aria-label="الفئات">
       {circle("all", "/#wasla-products", "الكل", !current, LayoutGrid)}
       {cats.map((c) => circle(String(c.id), `/?category_id=${c.id}#wasla-products`, c.name, current === String(c.id), catIcon(c)))}
     </div>
@@ -268,7 +268,7 @@ function CategoryCircles() {
 /** المتاجر العالمية: شي إن، نون، أمازون… */
 function GlobalStrip() {
   return (
-    <div className="mt-3 flex items-center gap-2.5 border-t border-gold/40 pt-3 lg:mt-0 lg:shrink-0 lg:flex-col lg:items-start lg:gap-2 lg:border-s lg:border-t-0 lg:ps-6 lg:pt-0">
+    <div className="mt-2.5 flex items-center gap-2.5 border-t border-gold/40 pt-2.5 lg:mt-0 lg:shrink-0 lg:border-s lg:border-t-0 lg:ps-5 lg:pt-0">
       <span className="shrink-0 text-[12px] font-extrabold text-brand-deep">من متاجر عالمية</span>
       <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto lg:flex-none lg:overflow-visible">
         {PLATFORMS.map((p) => (
@@ -350,7 +350,7 @@ function TrustRow() {
 export function HomePage() {
   return (
     <>
-      <section className="relative border-b border-gold/40 py-4" style={{ background: "linear-gradient(180deg, #fff4d1 0%, #fffaeb 100%)" }}>
+      <section className="relative border-b border-gold/40 py-2.5 sm:py-3" style={{ background: "linear-gradient(180deg, #fff4d1 0%, #fffaeb 100%)" }}>
         <div className="wrap relative">
           <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
             <div className="min-w-0 flex-1"><Suspense fallback={<div className="h-20" />}><CategoryCircles /></Suspense></div>
@@ -358,7 +358,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
-      <div className="wrap space-y-10 pb-6 pt-5 sm:space-y-14 sm:pt-6">
+      <div className="wrap space-y-8 pb-6 pt-3 sm:space-y-12 sm:pt-4">
         <Suspense fallback={<ProductGridSkeleton n={8} />}><CatalogBrowser variant="home" title="منتجات وصلة" /></Suspense>
         <PromoBand />
         <TrustRow />
