@@ -20,6 +20,10 @@ if (prod) {
   if (b.status !== 0) process.exit(b.status ?? 1);
 }
 
+// The FastAPI demo seeds customer@wasla.test etc., so the login page may show them here.
+// Against Laravel (API_ORIGIN) they don't exist and the box stays hidden.
+process.env.NEXT_PUBLIC_DEMO_ACCOUNTS ??= "1";
+
 const procs = [
   ["api", spawn(py, ["-m", "uvicorn", "app.main:app", "--port", "8030", ...(prod ? [] : ["--reload"])], { cwd: api, env: { ...process.env, PYTHONIOENCODING: "utf8" } })],
   ["web", spawn("npm", ["run", prod ? "start" : "dev"], { cwd: web, shell: isWin })],

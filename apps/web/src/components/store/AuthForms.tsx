@@ -142,10 +142,13 @@ export function LoginForm() {
       {(cfg.auth.google || cfg.auth.apple) && (
         <div className="mt-5 space-y-2"><div className="divider !my-3" />{cfg.auth.google && <button className="btn btn-outline btn-block">المتابعة عبر Google</button>}{cfg.auth.apple && <button className="btn btn-outline btn-block">المتابعة عبر Apple</button>}</div>
       )}
-      <div className="mt-5 rounded-2xl border border-dashed border-line bg-brand-tint p-3 text-xs">
-        <p className="mb-2 font-extrabold text-muted">حسابات تجريبية (كلمة المرور: password)</p>
-        <div className="flex flex-wrap gap-1.5">{[["customer@wasla.test", "زبونة"], ["admin@wasla.test", "إدارة"], ["driver@wasla.test", "مندوبة"]].map(([e, l]) => <button key={e} type="button" className="chip !min-h-8 !py-1" onClick={() => { setMode("password"); demo(e); }}>{l}</button>)}</div>
-      </div>
+      {/* حسابات الديمو موجودة بس بنسخة FastAPI التجريبية؛ مع Laravel ما بتشتغل، فبتنعرض بس إذا NEXT_PUBLIC_DEMO_ACCOUNTS=1 */}
+      {process.env.NEXT_PUBLIC_DEMO_ACCOUNTS === "1" && (
+        <div className="mt-5 rounded-2xl border border-dashed border-line bg-brand-tint p-3 text-xs">
+          <p className="mb-2 font-extrabold text-muted">حسابات تجريبية (كلمة المرور: password)</p>
+          <div className="flex flex-wrap gap-1.5">{[["customer@wasla.test", "زبونة"], ["admin@wasla.test", "إدارة"], ["driver@wasla.test", "مندوبة"]].map(([e, l]) => <button key={e} type="button" className="chip !min-h-8 !py-1" onClick={() => { setMode("password"); demo(e); }}>{l}</button>)}</div>
+        </div>
+      )}
     </AuthShell>
   );
 }
