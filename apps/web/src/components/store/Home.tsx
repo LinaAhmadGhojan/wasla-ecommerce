@@ -251,10 +251,10 @@ function CategoryCircles() {
   const circle = (key: string, href: string, label: string, on: boolean, Icon: LucideIcon) => (
     <Link key={key} href={href} scroll={false} aria-current={on ? "true" : undefined} className="group flex w-16 shrink-0 flex-col items-center gap-1.5 text-center sm:w-[4.5rem]">
       <span className={cx("grid size-12 place-items-center rounded-full transition sm:size-14",
-        on ? "bg-gold text-brand-deep shadow-[0_8px_18px_-8px_rgba(255,201,51,.9)]" : "bg-white text-brand group-hover:-translate-y-0.5 group-hover:bg-gold-soft")}>
+        on ? "bg-brand-deep text-gold shadow-[0_10px_20px_-10px_rgba(0,83,93,.9)]" : "bg-white text-brand shadow-[0_6px_16px_-10px_rgba(0,83,93,.5)] ring-1 ring-gold/40 group-hover:-translate-y-0.5 group-hover:ring-brand/40")}>
         <Icon size={22} strokeWidth={2} />
       </span>
-      <span className={cx("text-[11.5px] font-bold leading-tight sm:text-[12.5px]", on ? "text-gold" : "text-white/95")}>{label}</span>
+      <span className={cx("text-[11.5px] font-bold leading-tight sm:text-[12.5px]", on ? "text-brand-deep" : "text-ink/80")}>{label}</span>
     </Link>
   );
   return (
@@ -268,8 +268,8 @@ function CategoryCircles() {
 /** المتاجر العالمية: شي إن، نون، أمازون… */
 function GlobalStrip() {
   return (
-    <div className="mt-3 flex items-center gap-2.5 border-t border-white/15 pt-3 lg:mt-0 lg:shrink-0 lg:flex-col lg:items-start lg:gap-2 lg:border-s lg:border-t-0 lg:ps-6 lg:pt-0">
-      <span className="shrink-0 text-[12px] font-extrabold text-gold">من متاجر عالمية</span>
+    <div className="mt-3 flex items-center gap-2.5 border-t border-gold/40 pt-3 lg:mt-0 lg:shrink-0 lg:flex-col lg:items-start lg:gap-2 lg:border-s lg:border-t-0 lg:ps-6 lg:pt-0">
+      <span className="shrink-0 text-[12px] font-extrabold text-brand-deep">من متاجر عالمية</span>
       <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto lg:flex-none lg:overflow-visible">
         {PLATFORMS.map((p) => (
           <Link key={p.slug} href={`/browse/${p.slug}`} aria-label={p.name} title={p.name}
@@ -350,7 +350,7 @@ function TrustRow() {
 export function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden py-4 text-white" style={{ background: "linear-gradient(160deg, var(--brand) 0%, var(--brand-strong) 55%, var(--brand-deep) 100%)" }}>
+      <section className="relative border-b border-gold/40 py-4" style={{ background: "linear-gradient(180deg, #fff4d1 0%, #fffaeb 100%)" }}>
         <div className="wrap relative">
           <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
             <div className="min-w-0 flex-1"><Suspense fallback={<div className="h-20" />}><CategoryCircles /></Suspense></div>
